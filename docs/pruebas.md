@@ -90,3 +90,6 @@ Se corrige el tipo nullable de la posición del cursor del campo de búsqueda. E
 4. Cambiar zona de visualización; debe cambiar fecha/hora de presentación, conservando la identidad de la señal. Orígenes configurables son hipótesis para los otros formatos, no afectan EST explícito.
 5. Abrir detalle y señales: «Calidad no indicada» cuando falta calidad. Pulsar señal no debe abrir stream real.
 6. Ejecutar \`npm run typecheck\` y \`npm run build\` en Cloudflare; después confirmar navegación Android. Paridad de pruebas automatizadas Python/TS será ampliada antes de catálogo real.
+
+### Corrección D2 v0.5.1
+Se corrige el escape de las plantillas HTML de la agenda, se elimina una función no utilizada y se añaden 6 pruebas de regresión (con `npm test`). Versionado visible `v0.5.1`. No afirmar paridad total con Python ni despliegue exitoso hasta ejecutar el build.

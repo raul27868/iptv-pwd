@@ -33,9 +33,6 @@ function iso(y:number,m:number,d:number):string|null{
   const v=new Date(Date.UTC(y,m-1,d))
   return v.getUTCFullYear()===y && v.getUTCMonth()===m-1 && v.getUTCDate()===d ? [y,String(m).padStart(2,'0'),String(d).padStart(2,'0')].join('-') : null
 }
-function dateOffset(date:string, days:number):string{
-  return new Date(Date.parse(date+'T00:00:00Z')+days*86400000).toISOString().slice(0,10)
-}
 function addedDate(raw:RawEvent):string|null{
   const value=raw.added??''
   if(!/^\d{1,12}$/.test(value))return null
