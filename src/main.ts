@@ -175,16 +175,17 @@ function render(tab: Tab) {
     const startButton = app.querySelector<HTMLButtonElement>('#hls-start')
     const stopButton = app.querySelector<HTMLButtonElement>('#hls-stop')
     if (video && output) {
+      const diagnosticOutput = output
       let player: ReturnType<typeof createHlsPlayer> | null = null
       function show(status: string, detail: string, kind: string) {
-        output.replaceChildren()
+        diagnosticOutput.replaceChildren()
         const h = document.createElement('p')
         const p = document.createElement('p')
         h.className = 'result-summary result-' + kind
         h.textContent = status
         p.className = 'elapsed'
         p.textContent = detail
-        output.append(h, p)
+        diagnosticOutput.append(h, p)
       }
       function stop() {
         player?.destroy()
