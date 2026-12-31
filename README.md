@@ -75,3 +75,8 @@ La pestaña Vídeo mantiene HLS y añade `mpegts.js` para cargar un archivo **MP
 
 ### Revisión v0.2.1
 Se añade una versión visible única por cambio y se cambia la fuente MPEG-TS: tras `NetworkError · Exception` del fichero externo, ahora se descubre un segmento .ts dentro del HLS público de Mux ya validado. La playlist solo se usa como índice del fichero de referencia; la reproducción del .ts se realiza directamente con `mpegts.js`. Los fragmentos pueden durar pocos segundos y esto no prueba emisión IPTV continua.
+
+## Hito 3 — Google Cast (v0.3.0)
+La pestaña Chromecast carga bajo demanda el SDK oficial Google Cast Web Sender y presenta el lanzador nativo. Usa el **Default Media Receiver** sin registrar una aplicación propia; con un receptor seleccionado, «Enviar HLS a la TV» carga el mismo HLS HTTPS público de Mux validado en Hito 2. «Desconectar» finaliza la sesión. La aceptación de la solicitud por el SDK **no equivale** a comprobar imagen y sonido, que deben verificarse físicamente. El receptor descarga directamente el contenido, sin retransmisión del navegador. La prueba no utiliza Xtream HTTP ni credenciales.
+
+La prueba exige Chrome compatible con Cast, origen HTTPS y un dispositivo Cast accesible en la red. No confundir la posibilidad de reproducir MPEG-TS en el navegador con que el Default Media Receiver admita TS directo. Fuentes: https://developers.google.com/cast/docs/web_sender/integrate y https://developers.google.com/cast/docs/web_sender.

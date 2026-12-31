@@ -1,9 +1,10 @@
+import { mountCastLab } from './cast-lab'
 import { createTsPlayer } from './ts-player'
 import { createHlsPlayer } from './hls-player'
 import { diagnoseXtream, type DiagnosticResult } from './xtream'
 import './style.css'
 
-const APP_VERSION = 'v0.2.1'
+const APP_VERSION = 'v0.3.0'
 
 type Tab = 'xtream' | 'video' | 'cast'
 const tabs: { id: Tab; text: string }[] = [
@@ -54,20 +55,22 @@ const sections: Record<Tab, string> = {
     <p class="privacy-note">La prueba TS utiliza un segmento finito (duración variable), no una emisión IPTV en directo. La playlist solo sirve para localizar el segmento .ts; su reproducción es directa mediante mpegts.js. No valida tu servidor Xtream HTTP. No incluye credenciales.</p>
   `,
   cast: `
-    <div class="section-heading">
-      <h2>Google Cast</h2>
-      <span class="status">Sin probar</span>
+    <div class="section-heading"><h2>Google Cast · Hito 3</h2><span class="status">Prueba disponible</span></div>
+    <p>Selecciona un Chromecast o televisor compatible con Google Cast y envíale el HLS HTTPS público de referencia. El receptor obtiene el vídeo directamente de internet; el móvil no retransmite ni transcodifica.</p>
+    <div class="cast-actions">
+      <div id="cast-launcher" class="cast-launcher-slot" aria-label="Selección de dispositivo Cast"></div>
+      <button class="primary" type="button" id="cast-send" disabled>Enviar HLS a la TV</button>
+      <button class="secondary" type="button" id="cast-disconnect" disabled>Desconectar</button>
     </div>
-    <p>Comprobaremos la detección de un Chromecast físico y la reproducción remota de un flujo HLS compatible desde Chrome Android.</p>
-    <div class="placeholder">
-      <div class="placeholder-label">Google Cast Web Sender SDK</div>
-      <p>Integración pendiente del Hito 3. No se buscan receptores en esta versión.</p>
+    <div id="cast-diagnostic" class="test-result" role="status" aria-live="polite">
+      <p class="result-summary">Cargando Google Cast Web Sender SDK…</p>
     </div>
     <div class="checks">
-      <div><span>SDK Web Sender</span><strong>Sin probar</strong></div>
-      <div><span>Detección receptor</span><strong>Sin probar</strong></div>
+      <div><span>SDK Web Sender</span><strong>Comprobando…</strong></div>
+      <div><span>Dispositivo Google Cast</span><strong>Selección manual pendiente</strong></div>
       <div><span>Reproducción en TV</span><strong>Sin probar</strong></div>
     </div>
+    <p class="privacy-note">Usa Chrome compatible con Cast y la misma red Wi-Fi que el receptor. Para seleccionar dispositivo, utiliza el icono Cast que aparecerá cuando el SDK esté listo y existan receptores. La prueba no usa Xtream, credenciales ni contenido HTTP.</p>
   `,
 }
 
@@ -84,12 +87,12 @@ function render(tab: Tab) {
     <main class="shell">
       <header class="top">
         <div class="brand-mark" aria-hidden="true">▶</div>
-        <div class="brand-text"><p class="eyebrow">Prueba de viabilidad · Hito 2B</p><h1>IPTV Web <span>Laboratorio</span></h1></div>
+        <div class="brand-text"><p class="eyebrow">Prueba de viabilidad · Hito 3</p><h1>IPTV Web <span>Laboratorio</span></h1></div>
         <span class="version">${APP_VERSION}</span>
       </header>
       <div class="intro">
         <h2>¿Es viable IPTV desde una PWA?</h2>
-        <p>Vamos a comprobarlo con evidencia. El laboratorio permite probar HLS HTTPS y MPEG-TS directo HTTPS de referencia. Los flujos Xtream HTTP y Google Cast siguen pendientes.</p>
+        <p>Vamos a comprobarlo con evidencia. El laboratorio permite probar HLS HTTPS y MPEG-TS directo HTTPS de referencia. El Hito 3 incorpora una prueba Cast HLS HTTPS; los flujos Xtream HTTP siguen pendientes.</p>
       </div>
       <nav class="tabs" aria-label="Áreas de diagnóstico" role="tablist">
         ${tabs.map(item => `<button type="button" class="tab ${item.id === tab ? 'active' : ''}" id="tab-${item.id}" role="tab" aria-selected="${item.id === tab}" aria-controls="test-panel" data-tab="${item.id}">${item.text}</button>`).join('')}
@@ -232,6 +235,7 @@ function render(tab: Tab) {
       })
     }
   }
+  if (tab === 'cast') mountCastLab(app)
   app.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach(button => {
     button.addEventListener('click', () => render(button.dataset.tab as Tab))
     button.addEventListener('keydown', (event) => {

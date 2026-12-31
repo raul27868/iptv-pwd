@@ -52,3 +52,14 @@ Fuente: DataBrighten muestra CC0 de 10 s H.264/AAC, URL HTTPS pública sin manif
 - Para aislar la fuente, se usa un segmento .ts de Mux, descubierto al consultar la playlist de referencia que ya funcionaba en HLS. La reproducción de ese segmento utiliza **mpegts.js directamente**, no hls.js ni su playlist.
 - En Linux Mint y Android: verificar versión visible `v0.2.1`, pulsar «Cargar MPEG-TS» y luego Play. Registrar reproducción con imagen y sonido. El segmento puede durar unos segundos. Un fallo en la búsqueda de segmento o NetworkError sigue siendo inconcluso sobre el códec.
 - La verificación de una emisión IPTV MPEG-TS continua sigue pendiente.
+
+## Hito 2B — resultado comunicado por usuario (31-12-2026)
+- Tras cambiar a la fuente MPEG-TS obtenida de Mux en v0.2.1, el usuario confirmó que **funciona**, sin detallar separadamente ambos dispositivos. No inferir compatibilidad con IPTV HTTP ni streaming TS continuo.
+
+## Hito 3 — Google Cast v0.3.0 (pendiente de prueba física)
+1. Confirmar que Cloudflare publica el commit Hito 3 y la etiqueta visible `v0.3.0`.
+2. Abrir la PWA HTTPS desde Chrome compatible con Cast en Linux Mint o POCO; ambos en la misma red que el receptor Cast.
+3. Entrar en pestaña Chromecast: comprobar «SDK Cast preparado» y aparición del icono nativo Cast. Si no aparece, anotar navegador, mensaje y si hay dispositivos compatibles en la red.
+4. Seleccionar receptor; comprobar «Receptor conectado». Pulsar «Enviar HLS a la TV»; confirmar visualmente imagen, sonido y respuesta a la selección.
+5. Pulsar «Desconectar»; comprobar que termina la sesión. Repetir desde el segundo dispositivo.
+6. No introducir credenciales Xtream. Un resultado «HLS aceptado por el receptor» solo confirma aceptación de la solicitud; no reproducción real de audio/vídeo.

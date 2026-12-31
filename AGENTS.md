@@ -41,3 +41,5 @@ Evaluar la viabilidad de una aplicación web progresiva IPTV antes de decidir ab
 - Hito 2B: mantener HLS intacto; MPEG-TS utiliza solo muestra CC0 HTTPS. El fallo CORS/red del host de prueba es distinto de incompatibilidad MPEG-TS/códec. No integrar Xtream HTTP en el reproductor sin autorización.
 
 - **Versionado visible obligatorio**: en TODO commit de cambios de aplicación, incrementar `APP_VERSION` mostrado en `<span class="version">` de `src/main.ts` y sincronizar `package.json` para que cada despliegue pueda identificarse visualmente. No reutilizar versiones.
+
+- Hito 3: Google Cast Web Sender con receptor predeterminado y solo HLS público HTTPS, sin proxy ni credenciales. Confirmar manualmente imagen/sonido en el televisor; respuesta loadMedia no lo demuestra. Mantener versión visible única por cambio.
