@@ -1,6 +1,6 @@
 # POC Xtream real basada en v0.6.1
 
-Rama: poc-xtream-real-v061. Commit base: 5735b758. Versión visible: v0.6.1-poc.3.
+Rama: poc-xtream-real-v061. Commit base: 5735b758. Versión visible: v0.6.1-poc.4.
 
 ## Objetivo y límites
 Consultar exclusivamente metadatos de TV, películas, series y episodios mediante Chrome Android → HTTPS Worker aislado → HTTP proveedor autorizado. NO incluye reproducción Xtream, proxy multimedia, Cast del proveedor ni transcodificación. Las categorías 226 y 330 siguen independientes. La PWA anterior, main y develop se mantienen intactos.
@@ -33,7 +33,7 @@ Las contraseñas se cifran opcionalmente en Android con AES-GCM/PBKDF2 (frase de
    - `POC_ACCESS_AUD`: audience tag exacto de la aplicación.
    - `POC_ACCESS_EMAIL`: correo del único usuario permitido.
    - `POC_ENABLED`: NO, o ausente.
-4. Antes de configurar credenciales o activar: verificar con navegador privado **sin iniciar sesión** que el acceso resulta bloqueado/redirige a Access, con sesión del usuario que carga la etiqueta v0.6.1-poc.3 y que la API está apagada sin enviar credenciales. Si el JWT no llega a través del router Static Assets, la aplicación queda bloqueada; resolver antes de continuar. No desactivar verificación para evitarlo.
+4. Antes de configurar credenciales o activar: verificar con navegador privado **sin iniciar sesión** que el acceso resulta bloqueado/redirige a Access, con sesión del usuario que carga la etiqueta v0.6.1-poc.4 y que la API está apagada sin enviar credenciales. Si el JWT no llega a través del router Static Assets, la aplicación queda bloqueada; resolver antes de continuar. No desactivar verificación para evitarlo.
 5. Conservar evidencia agregada del coste/uso del plan Free; comprobar que no se ha cambiado el Worker previo.
 
 ## Activación real (requiere autorización separada; no ejecutar ahora)
@@ -44,3 +44,5 @@ Desde Chrome Android autenticado por Access, abrir Xtream REAL, introducir crede
 Al terminar o ante fallo, cambiar `POC_ENABLED` a NO en el Worker POC (o deshabilitar su hostname), verificar que la API rechaza peticiones, no introducir nuevas credenciales. La ventana y cuota son defensas adicionales, no sustituyen apagar. No borrar Worker/DO sin autorización; eliminarlo destruiría estado. No cambiar main, develop ni el Worker de la PWA existente.
 
 Estado: v0.6.1-poc.2 fue desplegada apagada y se verificó la autenticación externa de Access con política individual. No está confirmada la configuración de los cuatro valores Access ni se ha probado el proveedor desde el Worker. v0.6.1-poc.3 añade autenticación explícita: 49/49 pruebas Node sintéticas aprobadas, pendiente build/dry-run en Linux Mint y autorización para desplegar esta nueva versión. La consulta real sigue pendiente de autorización; no se han usado credenciales Xtream.
+
+Revisión v0.6.1-poc.4: corrección TS18047 de referencia DOM no nula dentro de closures. Las 49 pruebas de poc.3 pasaron en Linux Mint; su build fue bloqueado por este error. Revalidar compilación de poc.4 antes de desplegar.

@@ -6,7 +6,7 @@ import { createHlsPlayer } from './hls-player'
 import { diagnoseXtream, type DiagnosticResult } from './xtream'
 import './style.css'
 
-const APP_VERSION = 'v0.6.1-poc.3'
+const APP_VERSION = 'v0.6.1-poc.4'
 
 type Tab = 'catalog' | 'real' | 'xtream' | 'video' | 'cast'
 const tabs: { id: Tab; text: string }[] = [

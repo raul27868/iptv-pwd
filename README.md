@@ -114,3 +114,6 @@ Cloudflare Access (JWT RS256 validado también en Worker), hostname exclusivo, s
 
 ### Revisión v0.6.1-poc.3 — conexión Xtream explícita
 La acción Conectar verifica primero la autenticación contra `player_api.php` sin acción, con el mismo criterio de la prueba HTTP Linux Mint v0.6.5 (auth=1). El Worker solo devuelve el resultado de autenticación; únicamente después se consultan categorías, contenidos y fichas. Sin nueva infraestructura; mismas barreras Access, cuota, ventana e interruptor. POC aún sin validación real de conexión desde Cloudflare; sin reproducción ni proxy de vídeo.
+
+### Revisión v0.6.1-poc.4 — compilación
+Corrección de referencia DOM no nula en funciones internas de Xtream REAL (TS18047). Sin cambio de flujo ni infraestructura; pendiente comprobar build/dry-run.

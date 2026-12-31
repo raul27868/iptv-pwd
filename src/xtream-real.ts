@@ -77,8 +77,9 @@ function element<K extends keyof HTMLElementTagNameMap>(tag:K,value=''):HTMLElem
  const el=document.createElement(tag);el.textContent=value;return el
 }
 export function mountXtreamReal(root:HTMLElement){
- const panel=root.querySelector<HTMLElement>('#xtream-real')
- if(!panel)return
+ const found=root.querySelector<HTMLElement>('#xtream-real')
+ if(!found)return
+ const panel:HTMLElement=found
  panel.innerHTML=[
  '<h2>Xtream real · POC Cloudflare</h2>',
  '<p>La contraseña se envía por HTTPS al Worker y por HTTP sin cifrar al proveedor. No hay proxy multimedia.</p>',
