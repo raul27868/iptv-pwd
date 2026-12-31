@@ -2,7 +2,7 @@
 
 Laboratorio web mínimo para decidir si una **PWA** puede sustituir a la APK Android en las funciones críticas: acceso a Xtream, reproducción HLS/MPEG-TS y Google Cast.
 
-**Estado:** Hito 1 — interfaz Xtream con prueba directa desde el navegador, pendiente de validación contra servidor real. HLS, MPEG-TS y Cast no implementados.
+**Estado:** Hito 2 — prueba HLS pública HTTPS incorporada (validación manual pendiente). Xtream HTTP no accesible directamente desde la PWA HTTPS; MPEG-TS directo y Cast aún no implementados.
 
 ## Alcance del experimento
 1. Probar acceso a la API Xtream *desde el navegador publicado en HTTPS*, registrando errores de CORS, HTTP/HTTPS, autenticación y red.
@@ -64,3 +64,8 @@ Repositorio **público**. No añadir credenciales, tokens, URLs privadas con usu
 Introducir URL base HTTPS, usuario y contraseña en la pestaña Xtream y pulsar «Probar conexión». La aplicación consulta `player_api.php` para `user_info.auth` y después `action=get_live_categories`. Solo muestra resultado resumido y número de categorías; no enumera canales ni guarda credenciales. Si la PWA HTTPS recibe una URL HTTP, no envía ninguna solicitud y comunica riesgo de contenido mixto.
 
 **Limitación importante:** errores CORS, DNS, TLS o desconexión pueden resultar indistinguibles para JavaScript (`TypeError`); la clasificación definitiva exige inspeccionar la consola del navegador o contrastar desde terminal sin compartir credenciales. El proveedor puede registrar la URL de Xtream con credenciales. No compartir pestaña Network ni capturas sensibles.
+
+## Hito 2 — HLS de referencia
+La pestaña Vídeo utiliza hls.js y el HLS de prueba público de Mux, exclusivamente HTTPS. Pulsar «Cargar HLS» y después Play en el control del vídeo. Comprobar imagen y sonido en ordenador y POCO; «Detener y liberar» destruye la instancia.
+
+**Importante:** una reproducción correcta no demuestra compatibilidad del servidor Xtream del usuario. La app Linux reproduce correctamente los flujos HTTP de ese proveedor; la PWA publicada con HTTPS está sometida a restricciones de contenido mixto y del navegador. La prueba HLS no usa el servidor privado ni sus credenciales. El HLS puede contener segmentos MPEG-TS; esto no equivale a probar un flujo MPEG-TS directo. Cloudflare solo aloja recursos estáticos, no actúa como proxy.

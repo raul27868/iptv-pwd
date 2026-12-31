@@ -1,3 +1,4 @@
+import { createHlsPlayer, HLS_TEST_URL } from './hls-player'
 import { diagnoseXtream, type DiagnosticResult } from './xtream'
 import './style.css'
 
@@ -34,19 +35,27 @@ const sections: Record<Tab, string> = {
   `,
   video: `
     <div class="section-heading">
-      <h2>Reproducción real</h2>
-      <span class="status">Sin probar</span>
+      <h2>Reproducción HLS</h2>
+      <span class="status">Prueba disponible</span>
     </div>
-    <p>Primero un flujo HLS público autorizado; después HLS Xtream y MPEG-TS directo, separando errores de red, formato y códec.</p>
-    <div class="player-placeholder" role="img" aria-label="Zona reservada para el reproductor de pruebas">
-      <span class="play-symbol" aria-hidden="true">▷</span>
-      <span>Reproductor pendiente del Hito 2</span>
+    <p>Fuente pública HTTPS de referencia (Mux). Esta prueba no utiliza el servidor Xtream ni prueba MPEG-TS directo o Chromecast.</p>
+    <div class="video-wrapper">
+      <video id="hls-video" controls playsinline preload="none" aria-label="Vídeo de referencia HLS"></video>
+    </div>
+    <div class="form-actions">
+      <button class="primary" type="button" id="hls-start">Cargar HLS</button>
+      <button class="secondary" type="button" id="hls-stop">Detener y liberar</button>
+    </div>
+    <div id="hls-diagnostic" class="test-result" role="status" aria-live="polite">
+      <p class="result-summary">Sin probar.</p>
+      <p class="elapsed">Carga el flujo y pulsa Reproducir en los controles del vídeo. Verifica imagen y sonido personalmente.</p>
     </div>
     <div class="checks">
+      <div><span>Fuente</span><strong>HTTPS público de referencia</strong></div>
       <div><span>HLS</span><strong>Sin probar</strong></div>
-      <div><span>MPEG-TS directo</span><strong>Sin probar</strong></div>
-      <div><span>Audio / vídeo / códecs</span><strong>Sin probar</strong></div>
+      <div><span>MPEG-TS directo</span><strong>No implementado</strong></div>
     </div>
+    <p class="privacy-note">Flujo público externo: ${HLS_TEST_URL}. Puede cambiar o dejar de estar disponible. No se envían credenciales IPTV.</p>
   `,
   cast: `
     <div class="section-heading">
@@ -66,7 +75,11 @@ const sections: Record<Tab, string> = {
   `,
 }
 
+let stopVideo: (() => void) | null = null
+
 function render(tab: Tab) {
+  stopVideo?.()
+  stopVideo = null
   if (!app) return
   const secure = window.isSecureContext ? 'Sí' : 'No'
   const protocol = window.location.protocol === 'https:' ? 'HTTPS' : window.location.protocol.replace(':', '').toUpperCase()
@@ -75,12 +88,12 @@ function render(tab: Tab) {
     <main class="shell">
       <header class="top">
         <div class="brand-mark" aria-hidden="true">▶</div>
-        <div class="brand-text"><p class="eyebrow">Prueba de viabilidad · Hito 0</p><h1>IPTV Web <span>Laboratorio</span></h1></div>
+        <div class="brand-text"><p class="eyebrow">Prueba de viabilidad · Hito 2</p><h1>IPTV Web <span>Laboratorio</span></h1></div>
         <span class="version">v0.1.0</span>
       </header>
       <div class="intro">
         <h2>¿Es viable IPTV desde una PWA?</h2>
-        <p>Vamos a comprobarlo con evidencia. Esta primera pantalla solo valida la interfaz y el despliegue: aún <strong>no consulta Xtream, no reproduce vídeo y no usa Cast</strong>.</p>
+        <p>Vamos a comprobarlo con evidencia. El laboratorio diagnostica Xtream y permite reproducir un <strong>HLS HTTPS público</strong>. Los flujos IPTV HTTP, MPEG-TS directo y Cast siguen pendientes.</p>
       </div>
       <nav class="tabs" aria-label="Áreas de diagnóstico" role="tablist">
         ${tabs.map(item => `<button type="button" class="tab ${item.id === tab ? 'active' : ''}" id="tab-${item.id}" role="tab" aria-selected="${item.id === tab}" aria-controls="test-panel" data-tab="${item.id}">${item.text}</button>`).join('')}
@@ -96,7 +109,7 @@ function render(tab: Tab) {
           <div><dt>Red</dt><dd>${network}</dd></div>
         </dl>
       </section>
-      <footer>No se solicitan ni almacenan credenciales. GitHub público · Cloudflare sirve exclusivamente la interfaz.</footer>
+      <footer>No almacenamos credenciales; los datos Xtream se usan solo durante la consulta. Cloudflare sirve exclusivamente la interfaz.</footer>
     </main>`
   if (tab === 'xtream') {
     const form = app.querySelector<HTMLFormElement>('#xtream-form')
@@ -155,6 +168,40 @@ function render(tab: Tab) {
       if (output) output.textContent = 'Sin probar.'
       server?.focus()
     })
+  }
+  if (tab === 'video') {
+    const video = app.querySelector<HTMLVideoElement>('#hls-video')
+    const output = app.querySelector<HTMLDivElement>('#hls-diagnostic')
+    const startButton = app.querySelector<HTMLButtonElement>('#hls-start')
+    const stopButton = app.querySelector<HTMLButtonElement>('#hls-stop')
+    if (video && output) {
+      let player: ReturnType<typeof createHlsPlayer> | null = null
+      function show(status: string, detail: string, kind: string) {
+        output.replaceChildren()
+        const h = document.createElement('p')
+        const p = document.createElement('p')
+        h.className = 'result-summary result-' + kind
+        h.textContent = status
+        p.className = 'elapsed'
+        p.textContent = detail
+        output.append(h, p)
+      }
+      function stop() {
+        player?.destroy()
+        player = null
+        show('Detenido', 'Reproductor liberado. Puedes iniciar otra prueba.', 'info')
+      }
+      stopVideo = () => { player?.destroy(); player = null }
+      startButton?.addEventListener('click', async () => {
+        stopVideo?.()
+        player = createHlsPlayer(video, result => show(result.status, result.detail, result.kind))
+        startButton.disabled = true
+        try { await player.start() }
+        catch { show('Error al preparar HLS', 'Error interno del reproductor. No se enviaron credenciales.', 'error') }
+        finally { startButton.disabled = false }
+      })
+      stopButton?.addEventListener('click', stop)
+    }
   }
   app.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach(button => {
     button.addEventListener('click', () => render(button.dataset.tab as Tab))

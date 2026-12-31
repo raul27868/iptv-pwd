@@ -30,3 +30,11 @@ No se han realizado todavía pruebas desde un ordenador o teléfono reales en es
 3. Si es HTTPS, pulsar «Probar conexión». Documentar resumen, estados y número de categorías; **no copiar URLs ni cabeceras que contengan credenciales**.
 4. Repetir desde Chrome PC y POCO. Comprobar «Borrar datos» y que recargar elimina credenciales.
 5. Ante error genérico, inspeccionar consola de Chrome localmente para distinguir CORS, certificado, DNS, conexión o redirección. No subir capturas sensibles.
+
+## Hito 2 — HLS público, pendientes de ejecución real
+| Navegador | Carga del manifiesto | Imagen | Sonido | Pausar/reanudar | Detener | Resultado |
+| --- | --- | --- | --- | --- | --- | --- |
+| Chrome PC | Pendiente | Pendiente | Pendiente | Pendiente | Pendiente | Pendiente |
+| Chrome POCO X3 NFC | Pendiente | Pendiente | Pendiente | Pendiente | Pendiente | Pendiente |
+
+Pasos: abrir Cloudflare HTTPS, pestaña Vídeo, pulsar «Cargar HLS» y después Play. Verificar que se ve vídeo y se oye audio (revisar volumen y silencio); pausar y reanudar; detener; comprobar otra vez. Si falla, copiar solo la categoría y detalle del error, no URL con secretos. La prueba HLS pública no valida el servidor Xtream HTTP del usuario. El reproductor se destruye al abandonar la pestaña.

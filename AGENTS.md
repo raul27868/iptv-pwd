@@ -31,3 +31,9 @@ Evaluar la viabilidad de una aplicación web progresiva IPTV antes de decidir ab
 - `npm run typecheck` y `npm run build` ejecutados y resultados documentados.
 - Despliegue HTTPS verificado por usuario (no por suposición).
 - No hay llamadas externas a servidores Xtream ni reproducción en este hito.
+
+## Hito 2
+- HLS público HTTPS con hls.js; no añadir todavía MPEG-TS directo, Xtream HLS ni Cast.
+- Detener y destruir el reproductor al cambiar de pestaña; no dejar flujos en segundo plano.
+- Los eventos `playing` son indicadores técnicos, pero la verificación de imagen y sonido es manual.
+- Reconocer que la app nativa Linux reproduce correctamente HTTP; el problema de la PWA es la política HTTPS del navegador, no la existencia del flujo.
