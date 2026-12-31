@@ -34,7 +34,10 @@ class FakeOpener:
 
     def open(self, request, timeout):
         self.requests.append(request)
-        return next(self.replies)
+        result = next(self.replies)
+        if isinstance(result, Exception):
+            raise result
+        return result
 
 
 class Tests(unittest.TestCase):
