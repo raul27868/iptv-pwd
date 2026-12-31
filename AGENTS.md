@@ -1,0 +1,33 @@
+# Instrucciones para Codex — IPTV PWA
+
+## Objetivo
+Evaluar la viabilidad de una aplicación web progresiva IPTV antes de decidir abandonar la APK nativa. Leer README.md y docs/pruebas.md.
+
+## Límites
+- Trabajar únicamente en `develop` o ramas derivadas. **Nunca modificar ni fusionar `main` sin confirmación.**
+- Hito 0 solo estructura y interfaz de laboratorio: NO afirmar conectividad Xtream, HLS, MPEG-TS o Chromecast real.
+- Implementar incrementalmente y verificar por separado: Xtream (CORS/HTTPS), HLS, TS directo, Cast.
+- No introducir backend o Worker API, proxy de vídeo, transcodificación, retransmisión, M3U importación, DRM bypass o almacenamiento persistente sin autorización.
+- No construir un producto final antes de validar los experimentos.
+
+## Código y herramientas
+- Vite + TypeScript sin framework UI para minimizar dependencias.
+- Mantener accesibilidad, navegación por teclado y diseño adaptable a móvil.
+- No cambiar de stack ni actualizar dependencias sin explicar el motivo.
+- En cada tarea: cambios mínimos, pruebas concretas y estado real de ejecución.
+- Comandos de validación: `npm run typecheck`, `npm run build`, `npm run dev`.
+- Probar HTTPS en Cloudflare; localhost no representa CORS/contenido mixto de producción.
+- Registrar evidencia sin secretos y problemas observados en docs/pruebas.md.
+
+## Seguridad
+- Repositorio público: nunca subir credenciales Xtream, tokens Cast, URLs autenticadas, listas privadas ni capturas sensibles.
+- No incluir credenciales en el código, variables VITE_*, informes de error, consola o URL del navegador.
+- Si una API Xtream usa querystrings con credenciales, evaluar riesgos y evitar imprimir la URL.
+- No usar un proxy abierto ni eludir controles de acceso o CORS sin analizar implicaciones.
+- Cloudflare aloja solo los assets web; no retransmitir IPTV por Cloudflare.
+
+## Criterios de aceptación — Hito 0
+- Web responsive con pestañas Xtream, Vídeo y Cast, estados «Sin probar».
+- `npm run typecheck` y `npm run build` ejecutados y resultados documentados.
+- Despliegue HTTPS verificado por usuario (no por suposición).
+- No hay llamadas externas a servidores Xtream ni reproducción en este hito.

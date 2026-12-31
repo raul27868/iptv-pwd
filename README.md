@@ -1,1 +1,61 @@
-# iptv-pwd
+# IPTV PWA — prueba de viabilidad
+
+Laboratorio web mínimo para decidir si una **PWA** puede sustituir a la APK Android en las funciones críticas: acceso a Xtream, reproducción HLS/MPEG-TS y Google Cast.
+
+**Estado:** Hito 0 — interfaz de diagnóstico, sin conexión ni reproducción real. Ninguna prueba Xtream, vídeo o Cast está validada.
+
+## Alcance del experimento
+1. Probar acceso a la API Xtream *desde el navegador publicado en HTTPS*, registrando errores de CORS, HTTP/HTTPS, autenticación y red.
+2. Probar un HLS público autorizado y uno Xtream; después un MPEG-TS directo, distinguiendo red, formato y códec.
+3. Probar Google Cast desde Chrome Android, con receptor físico y flujo compatible.
+
+**Fuera del alcance:** proxy de vídeo en Cloudflare, retransmisión, transcodificación FFmpeg, importación M3U, listas reales en Git y producto IPTV final.
+
+## Hito 0 — entregado
+- Pantalla responsive de laboratorio con tres pestañas: Xtream, Vídeo y Cast.
+- Estados explícitos «Sin probar», sin credenciales ni URLs de proveedor en esta versión.
+- Comprobaciones locales inocuas del contexto del navegador: HTTPS, secure context y conectividad indicada por navegador.
+- Proyecto TypeScript + Vite; configuración de Cloudflare Workers Static Assets.
+- Sin backend, sin datos persistentes, sin service worker ni instalación PWA validada todavía.
+
+## Desarrollo en Linux Mint (VSCode + Codex)
+Requiere Node.js compatible con Vite (recomendamos Node 22 LTS reciente).
+
+```bash
+git clone -b develop https://github.com/raul27868/iptv-pwd.git
+cd iptv-pwd
+node --version
+npm --version
+npm install
+npm run typecheck
+npm run build
+npm run dev
+```
+
+Abrir la URL de localhost que indique Vite (normalmente http://localhost:5173). No introducir contraseñas: todavía no hay formulario real Xtream.
+
+## Despliegue de prueba en Cloudflare
+La configuración `wrangler.jsonc` sirve únicamente los archivos compilados `dist/`; **no existe Worker de API ni proxy de streaming**.
+
+En Cloudflare Dashboard: **Workers & Pages → Create → Import a repository** (la nomenclatura puede variar), autorizar GitHub y elegir `raul27868/iptv-pwd`. Configurar rama de producción **develop**, build command **npm run build**, deploy command **npx wrangler deploy**, root directory del repositorio. Guardar y desplegar. Confirmar la URL real `*.workers.dev` mostrada en Cloudflare; no suponer una URL. Si Cloudflare ofrece otra interfaz para Builds, consultar documentación actual.
+
+Alternativa mediante CLI, autenticándose voluntariamente desde el propio equipo: `npx wrangler login`, `npm run build`, `npx wrangler deploy`. No copiar tokens a Git.
+
+**Advertencia:** la rama de despliegue `develop` es independiente de GitHub `main`; no se fusiona nada a `main`.
+
+## Pruebas iniciales — Hito 0
+1. `npm run typecheck` y `npm run build` sin errores.
+2. `npm run dev`: verificar pestañas, diseño móvil y etiquetas «Sin probar».
+3. En HTTPS publicado: comprobar que la URL carga y el diagnóstico de navegador muestra «HTTPS» y «Contexto seguro: Sí».
+4. Verificar que la consola no emite errores propios de la aplicación.
+5. Confirmar que no hay solicitudes a proveedores IPTV ni credenciales almacenadas.
+
+La PWA instalable, Xtream, reproductores y Cast se incorporarán en hitos posteriores y solo se marcarán como validados tras pruebas reales. Informe de resultados en `docs/pruebas.md`.
+
+## Seguridad
+Repositorio **público**. No añadir credenciales, tokens, URLs privadas con usuario/contraseña, capturas que los contengan ni archivos `.env`. No registrar credenciales en logs ni consultas. Evitar pasarlas como querystring donde puedan quedar en historial. Usar únicamente contenidos y servidores autorizados.
+
+## Ramas
+- `main`: rama original, sin alterar durante la POC.
+- `develop`: trabajo experimental y despliegue provisional.
+- Integrar en `main` solo tras validación y autorización explícita.
