@@ -63,3 +63,5 @@ Evaluar la viabilidad de una aplicación web progresiva IPTV antes de decidir ab
 
 - D3.1 cerrado provisionalmente: `endpoint_reachable=false`, `tls_error` para el endpoint probado. No inferir inexistencia universal de HTTPS.
 - D3.2 v0.6.0: adaptador y fixtures sintéticos (`src/catalog-adapter.ts`, `src/catalog-fixtures.ts`); no introducir URL autenticada, fetch Xtream, credenciales ni backend hasta aprobación explícita en D3.3.
+
+- POC v0.6.1-poc.1: rama poc-xtream-real-v061 creada desde commit 5735b758. Worker aislado wrangler.poc.jsonc. No fusionar a develop/main ni guardar credenciales/host real en Git. La conexión HTTP del proveedor no está cifrada. Sin vídeo/streaming, sin rate limit global; proteger clave POC y no usar como servicio multiusuario.

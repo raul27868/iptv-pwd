@@ -105,3 +105,6 @@ Se añade [guía de verificación](docs/d3-1-verificacion-https.md) y `scripts/p
 
 ## D3.2 — Adaptador de catálogo (v0.6.0)
 D3.1 queda cerrado provisionalmente por fallo TLS del endpoint HTTPS probado; el proveedor no tiene prevista su habilitación, según el usuario. La pestaña Explorar utiliza ahora `src/catalog-adapter.ts` para convertir respuestas Xtream totalmente ficticias (`src/catalog-fixtures.ts`) en categorías, TV, VOD y series con temporadas/episodios. La parrilla 226 y 330 sigue independiente. Nueve nuevas pruebas de catálogo (`npm test`). Sin credenciales, pasarela, API real ni reproducción del proveedor.
+
+## POC Xtream real basada en v0.6.1
+Rama independiente poc-xtream-real-v061: añade pestaña de catálogo real con Worker mismo origen y credenciales opcionalmente cifradas en Android. Sin reproducción Xtream. Consultar docs/poc-xtream-real-v061.md; no modificar despliegue actual.
