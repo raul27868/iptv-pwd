@@ -93,3 +93,6 @@ Se corrige el tipo nullable de la posición del cursor del campo de búsqueda. E
 
 ### Corrección D2 v0.5.1
 Se corrige el escape de las plantillas HTML de la agenda, se elimina una función no utilizada y se añaden 6 pruebas de regresión (con `npm test`). Versionado visible `v0.5.1`. No afirmar paridad total con Python ni despliegue exitoso hasta ejecutar el build.
+
+### Revisión D2 v0.5.2
+Corrección del estrechamiento de nulabilidad del nodo DOM de la agenda: se guarda una referencia no nula antes de entrar en funciones anidadas. Sin cambios funcionales intencionales; compilación Cloudflare y pruebas pendientes de ejecutar.

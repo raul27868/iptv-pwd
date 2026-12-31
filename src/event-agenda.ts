@@ -5,6 +5,7 @@ const esc=(x:string)=>x.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
 export function mountEventAgenda(root:HTMLElement, categoryId:string):void{
   const host=root.querySelector<HTMLDivElement>('#event-agenda')
   if(!host)return
+  const agendaHost = host
   const settings:ZoneSettings={...DEFAULT_ZONES}
   let day='',query='',country='Todos',competition='Todas',sport='Todos',selected='',includeOld=false
   let rows:EventRow[]=[]
@@ -19,7 +20,7 @@ export function mountEventAgenda(root:HTMLElement, categoryId:string):void{
     const countryList=['Todos',...new Set(rows.map(r=>r.country??'Sin país'))]
     const competitions=['Todas',...new Set(rows.map(r=>r.competition??'Sin competición'))]
     const sports=['Todos',...new Set(rows.map(r=>r.sport??'Sin identificar'))]
-    host.innerHTML=`
+    agendaHost.innerHTML=`
       <div class="agenda-header"><h3>Parrilla de eventos · ${esc(categoryId)}</h3><span class="status">DEMO · sin conexión</span></div>
       <p class="catalog-hint">Agenda cronológica, no EPG: sin duración ni estado «En directo». Zonas de origen provisionales; horas de visualización en ${esc(settings.displayTimezone)}.</p>
       <div class="agenda-settings">
@@ -46,10 +47,10 @@ export function mountEventAgenda(root:HTMLElement, categoryId:string):void{
         <h4>Alternativas de reproducción (demo)</h4><div class="catalog-signals">${item.streams.map((s,i)=>`<button type="button" data-signal="${esc(s.stream_id)}">${esc(signalLabel(s,i))}</button>`).join('')}</div>
         <p class="privacy-note">Sin URLs privadas ni reproducción Xtream en D2.</p></section>` : ''}
       <p class="catalog-message" id="agenda-message" role="status" aria-live="polite"></p>`
-    host.querySelectorAll<HTMLButtonElement>('[data-event]').forEach(button=>button.addEventListener('click',()=>{selected=button.dataset.event??'';paint()}))
-    host.querySelectorAll<HTMLButtonElement>('[data-signal]').forEach(button=>button.addEventListener('click',()=>{const p=host.querySelector('#agenda-message');if(p)p.textContent='Señal ficticia: reproducción no disponible hasta integrar Xtream.'}))
+    agendaHost.querySelectorAll<HTMLButtonElement>('[data-event]').forEach(button=>button.addEventListener('click',()=>{selected=button.dataset.event??'';paint()}))
+    agendaHost.querySelectorAll<HTMLButtonElement>('[data-signal]').forEach(button=>button.addEventListener('click',()=>{const p=agendaHost.querySelector('#agenda-message');if(p)p.textContent='Señal ficticia: reproducción no disponible hasta integrar Xtream.'}))
     const bindSelect=(id:string,handler:(value:string)=>void)=>{
-      host.querySelector<HTMLSelectElement>(id)?.addEventListener('change',e=>{handler((e.target as HTMLSelectElement).value);selected='';paint()})
+      agendaHost.querySelector<HTMLSelectElement>(id)?.addEventListener('change',e=>{handler((e.target as HTMLSelectElement).value);selected='';paint()})
     }
     bindSelect('#agenda-day',v=>{day=v})
     bindSelect('#agenda-country',v=>{country=v})
@@ -58,14 +59,14 @@ export function mountEventAgenda(root:HTMLElement, categoryId:string):void{
     bindSelect('#agenda-display',v=>{settings.displayTimezone=v;day=''})
     bindSelect('#agenda-dated',v=>{settings.datedSourceTimezone=v;day=''})
     bindSelect('#agenda-compact',v=>{settings.compactSourceTimezone=v;day=''})
-    host.querySelector<HTMLInputElement>('#agenda-old')?.addEventListener('change',e=>{includeOld=(e.target as HTMLInputElement).checked;paint()})
-    host.querySelector<HTMLInputElement>('#agenda-search')?.addEventListener('input',e=>{
+    agendaHost.querySelector<HTMLInputElement>('#agenda-old')?.addEventListener('change',e=>{includeOld=(e.target as HTMLInputElement).checked;paint()})
+    agendaHost.querySelector<HTMLInputElement>('#agenda-search')?.addEventListener('input',e=>{
       const input=e.target as HTMLInputElement
       const position=input.selectionStart??input.value.length
       query=input.value
       // Render completo reponiendo foco para uso de teclado móvil.
       paint()
-      const newInput=host.querySelector<HTMLInputElement>('#agenda-search')
+      const newInput=agendaHost.querySelector<HTMLInputElement>('#agenda-search')
       newInput?.focus();newInput?.setSelectionRange(position,position)
     })
   }
