@@ -55,3 +55,6 @@ Evaluar la viabilidad de una aplicación web progresiva IPTV antes de decidir ab
 - D2 v0.5.0: motor de eventos \`src/event-schedule.ts\` y agenda \`src/event-agenda.ts\`; solo fixtures anonimizados en \`src/event-samples.ts\`. Es un port inicial conservador, NO paridad total de Python. Mantener separación 226/330; no fabricar duración, horario real ni estado «En directo».
 
 - D2 v0.5.3: preservar las pruebas de paridad del motor de eventos con `npm test`; no declarar paridad total mientras persistan divergencias (DST ambiguo, difusa SequenceMatcher, enriquecimiento exhaustivo).
+
+- D2 v0.5.3 validado por el usuario en Cloudflare (build Ready) y en Linux Mint (`npm test`, 12/12). Primera adaptación cerrada, sin equivalencia Python completa.
+- D3: revisar `docs/d3-arquitectura-xtream.md`. No implementar ni desplegar una pasarela HTTP/HTTPS, ni conectar con credenciales reales, hasta autorización explícita y revisión de seguridad. D3.2 puede usar únicamente fixtures sintéticos.

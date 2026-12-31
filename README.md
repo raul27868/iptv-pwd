@@ -96,3 +96,6 @@ Port inicial de las reglas \`events_normalizer.py\`, \`events_espn.py\`, \`event
 
 ### Revisión D2 v0.5.3 — compatibilidad con reglas de Linux
 Se incorporan advertencias de fechas muy anteriores a `added`, anclaje de días compactos en su propia zona horaria, alias explícitos de equipos, controles de compatibilidad por país y preservación de registros no interpretables como entradas independientes. Se añaden seis casos de regresión basados en las pruebas Python de `raul27868/IPTV`. Las verificaciones de zona horaria con DST ambiguo y similitud difusa de Python siguen abiertas; no se declara equivalencia completa.
+
+### Revisión v0.5.4 — Cierre D2 y diseño D3
+El usuario confirmó Cloudflare `Ready` y **12/12 pruebas automáticas aprobadas** en Linux Mint para D2 v0.5.3. Se cierra la primera adaptación funcional de la parrilla; no se declara equivalencia total con Python. El diseño de integración del proveedor HTTP (D3) se documenta en [docs/d3-arquitectura-xtream.md](docs/d3-arquitectura-xtream.md). **No se ha desplegado ningún proxy ni se han utilizado credenciales reales.** La etiqueta visible de documentación pasa a `v0.5.4`.

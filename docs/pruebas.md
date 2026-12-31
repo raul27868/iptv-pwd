@@ -101,3 +101,9 @@ Corrección del estrechamiento de nulabilidad del nodo DOM de la agenda: se guar
 - El usuario confirmó que `v0.5.2` compila en Cloudflare y la interfaz es correcta en Android.
 - Añadidas 6 comprobaciones automáticas sobre fechas antiguas, ancla local de `added`, alias, independencia de registros no interpretables, EST/EDT y competencia sin país inequívoco.
 - Esta revisión exige `npm test && npm run build` antes de validar Android; no se presupone que pasen.
+
+## Cierre D2 confirmado por el usuario — 31/12/2026
+- `v0.5.3`: Cloudflare rama `develop`, build `Ready` (comunicado por el usuario).
+- Linux Mint: `npm test` → **12 tests, 12 pass, 0 fail**, duración 315,7208 ms; registro compartido por el usuario.
+- D2: cierre de la primera adaptación funcional, sin atribuir paridad exhaustiva con Python ni acceso Xtream real.
+- Paso siguiente: arquitectura D3 documentada en [d3-arquitectura-xtream.md](d3-arquitectura-xtream.md), **sin usar credenciales reales ni implementar pasarela**.
