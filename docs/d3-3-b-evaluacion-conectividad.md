@@ -75,3 +75,6 @@ Verificar soporte de `redirect:"error"` y flag de compatibilidad; en caso de dud
 Si se obtiene conectividad, **no** activar credenciales. Primero decidir D3.3-C: seguridad, autorización del proveedor, riesgo explícito del tramo HTTP, secretos, coste y controles de uso. Si la conectividad falla, evaluar una ruta alternativa legítima (backend dedicado) antes de intentar cambios en la PWA. El test no prueba medios HLS/MPEG-TS ni Chromecast.
 
 **Puerta actual:** el usuario ha solicitado evaluar D3.3-B, **no** ha autorizado todavía ejecución remota, configuración de Access ni despliegue. Ninguna acción remota se ha realizado.
+
+## Prototipo de código (v0.6.3)
+El controlador y sus tests se documentan en [d3-3-b-prototipo-seguro.md](d3-3-b-prototipo-seguro.md). Permanece **desactivado y sin despliegue**; falta control global de uso único y autorización de entorno antes de cualquier solicitud remota.

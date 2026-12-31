@@ -124,3 +124,6 @@ Corrección del estrechamiento de nulabilidad del nodo DOM de la agenda: se guar
 
 ## D3.3-A v0.6.2 — pasarela mock localhost
 Añadido controlador sin red y servidor solo 127.0.0.1, token efímero y pruebas automatizadas. Consultar [guía](d3-3-a-mock-local.md). Ejecución y compilación pendientes de validación local; no se ha cambiado `wrangler.jsonc` ni desplegado backend.
+
+## D3.3-B v0.6.3 — diagnóstico Cloudflare preparado
+Código aislado con dependencia de `ctx.access` simulada en tests, destino fijo y estado apagado por defecto. `npm test` incluye diez casos nuevos; `npm run build` no lo incorpora a la PWA. No se ha desplegado ni se ha probado conectividad real. Ver `docs/d3-3-b-prototipo-seguro.md`.

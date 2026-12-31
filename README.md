@@ -108,3 +108,6 @@ D3.1 queda cerrado provisionalmente por fallo TLS del endpoint HTTPS probado; el
 
 ## D3.3-A — Prototipo local de pasarela (v0.6.2)
 Laboratorio sin conexiones Xtream: `npm run mock:catalog` sirve únicamente fixtures normalizados en `127.0.0.1:8789`, con token aleatorio temporal, rutas tipadas y rechazo de solicitudes no autorizadas. Guía: [D3.3-A](docs/d3-3-a-mock-local.md). **No existe un Worker API desplegado**, el mock no es apto para producción y las credenciales Xtream reales siguen fuera de la aplicación.
+
+## D3.3-B v0.6.3 — diagnóstico anónimo preparado (NO desplegado)
+Código aislado en `scripts/d3-3-b/worker.mjs` con protección por identidad Access y destino fijo, sin credenciales Xtream. Pruebas automáticas sin red. **Por defecto no consulta ningún servidor**; faltan controles de un solo uso, configuración de Access y autorización para un despliegue separado. Ver [diseño](docs/d3-3-b-prototipo-seguro.md).
