@@ -58,3 +58,54 @@ test('categoría distinta no consolida señales',()=>{
   assert.equal(r[0].streams.length,1)
   assert.equal(r[1].streams.length,1)
 })
+
+
+test('paridad Linux: compacto anclado en zona de origen y cruce de fecha posterior',()=>{
+  const added='1796992321'
+  const sample=[
+    {name:'La Liga 01ⓧ: Elche CF vs. Sevilla FC | Saturday, 12 December 2026 20:00',stream_id:'100',category_id:'226',added},
+    {name:'15:00 ◘ Elche vs. Sevilla ◘ LaLiga ◘◘',stream_id:'101',category_id:'226',added}
+  ]
+  const events=normalizeEvents(sample)
+  assert.equal(events.length,1)
+  assert.equal(events[0].cross_format_merged,true)
+  assert.equal(events[0].date,'2026-12-12')
+  assert.equal(events[0].local_time,'21:00')
+  assert.deepEqual(events[0].streams.map(s=>s.stream_id),['100','101'])
+})
+test('paridad Linux: fechas antiguas se marcan y se ocultan por defecto',()=>{
+  const rows=normalizeEvents([{name:'Football Event 10ⓧ: Poland, Ekstraklasa | RKS Radomiak Radom vs. Wisla Plock | Monday, 27 October 2025 18:00',stream_id:'140',category_id:'226',added:'1796992321'}])
+  assert.equal(rows[0].warnings.includes('fecha_muy_anterior_a_added'),true)
+  assert.equal(filterEvents(rows,{}).length,0)
+  assert.equal(filterEvents(rows,{includeOld:true}).length,1)
+})
+test('paridad Linux: alias explícitos de equipos sin cruzar categorías',()=>{
+  const rows=normalizeEvents([
+    {name:'Football Event 11ⓧ: Saudi Arabia, Saudi Professional Leaguee | Al Ittihad Jeddah vs. Al Ahli Jeddah | Friday, 11 December 2026 17:30',stream_id:'201',category_id:'226',added:'1796992321'},
+    {name:'12:30 ◘ Al Ittihad vs. Al-Ahli ◘ Saudi Pro League ◘',stream_id:'202',category_id:'226',added:'1796992321'}
+  ])
+  assert.equal(rows.length,1)
+  assert.equal(rows[0].streams.length,2)
+  assert.equal(rows[0].cross_format_merged,true)
+})
+test('paridad Linux: anomalías sin formato siguen siendo señales independientes',()=>{
+  const rows=normalizeEvents([
+    {name:'-= Live During Events Only =-',stream_id:'101',category_id:'330'},
+    {name:'-= Live During Events Only =-',stream_id:'102',category_id:'330'}
+  ])
+  assert.equal(rows.length,2)
+  assert.ok(rows.every(e=>e.format==='unparsed'))
+})
+test('paridad Linux: rango anual ESPN cruza diciembre a enero y EDT es fijo',()=>{
+  const added=String(Date.parse('2026-12-31T16:00:00Z')/1000)
+  const rows=normalizeEvents([
+    {name:'8:00 PM EST Demo Preview 01/01 [ESPN+]',stream_id:'510',category_id:'330',added},
+    {name:'6:30 PM EDT New York Islanders vs. Carolina Hurricanes 12/11 [ESPN+]',stream_id:'511',category_id:'330',added:'1796992321'}
+  ])
+  assert.equal(rows.find(e=>e.streams[0].stream_id==='510')?.date,'2027-01-01')
+  assert.equal(rows.find(e=>e.streams[0].stream_id==='511')?.local_time,'23:30')
+})
+test('paridad Linux: competencia no inequívoca no infiere país',()=>{
+  const rows=normalizeEvents([{name:'12:00 ◘ Equipo A vs. Equipo B ◘ Premier League ◘',stream_id:'501',category_id:'226',added:'1796992321'}])
+  assert.equal(rows[0].country,null)
+})

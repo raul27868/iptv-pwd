@@ -53,3 +53,5 @@ Evaluar la viabilidad de una aplicación web progresiva IPTV antes de decidir ab
 - D1 v0.4.0: la pestaña Explorar usa **solo datos sintéticos locales**, sin fetch, sin credenciales, sin playback Xtream. Mantener categorías 226/330 independientes. En D2 portar reglas reales de Linux con pruebas de paridad.
 
 - D2 v0.5.0: motor de eventos \`src/event-schedule.ts\` y agenda \`src/event-agenda.ts\`; solo fixtures anonimizados en \`src/event-samples.ts\`. Es un port inicial conservador, NO paridad total de Python. Mantener separación 226/330; no fabricar duración, horario real ni estado «En directo».
+
+- D2 v0.5.3: preservar las pruebas de paridad del motor de eventos con `npm test`; no declarar paridad total mientras persistan divergencias (DST ambiguo, difusa SequenceMatcher, enriquecimiento exhaustivo).

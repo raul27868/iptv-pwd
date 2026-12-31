@@ -33,12 +33,12 @@ function iso(y:number,m:number,d:number):string|null{
   const v=new Date(Date.UTC(y,m-1,d))
   return v.getUTCFullYear()===y && v.getUTCMonth()===m-1 && v.getUTCDate()===d ? [y,String(m).padStart(2,'0'),String(d).padStart(2,'0')].join('-') : null
 }
-function addedDate(raw:RawEvent):string|null{
+function addedDate(raw:RawEvent,zone='UTC'):string|null{
   const value=raw.added??''
   if(!/^\d{1,12}$/.test(value))return null
   const n=Number(value)
   if(n<946684800||n>4102444800)return null
-  return new Date(n*1000).toISOString().slice(0,10)
+  return partsAt(n*1000,zone).date
 }
 function closestYear(month:number,day:number,anchor:string|null):string|null{
   if(!anchor)return null
@@ -79,7 +79,7 @@ function parse(raw:RawEvent):Parsed {
   const espn=name.match(/^(1[0-2]|0?[1-9]):([0-5]\d)\s+(AM|PM)\s+(EST|EDT)\s+(.+?)\s+(0?[1-9]|1[0-2])\/(0?[1-9]|[12]\d|3[01])\s+\[([^\[\]]{1,35})\]\s*$/i)
   if(espn){
     const month=Number(espn[6]),day=Number(espn[7])
-    if(![2024,2025,2026,2027,2028].some(y=>iso(y,month,day)))return unknown(raw)
+    if(![2000,2001,2004].some(y=>iso(y,month,day)))return unknown(raw)
     const yearDate=closestYear(month,day,addedDate(raw))
     const language=/^En Espa(?:ñ|n)ol\s*[-–]\s*/i.test(espn[5])?'es':null
     const match=espn[5].replace(/^En Espa(?:ñ|n)ol\s*[-–]\s*/i,'').replace(/\s+\((?:Matchday|Fecha)\s*#?\d+\)\s*$/i,'').trim()
@@ -137,10 +137,19 @@ function attach(event:EventRow,sourceZone:string,displayZone:string){
   event.timezone_confidence=sourceZone==='EST'||sourceZone==='EDT'?'explicita_proveedor':'hipotesis_configurable'
 }
 function canonical(s:string){return fold(s).split(' ').filter(x=>!['fc','cf','fk','sc','sv','rks','1','de','club'].includes(x)).join(' ')}
+function teamAlias(value:string){
+  const normalized=fold(value)
+  const aliases:Record<string,string>={
+    'al ittihad jeddah':'al ittihad','al ahli jeddah':'al ahli',
+    'ud almeria':'almeria','albacete balompie':'albacete'
+  }
+  return aliases[normalized]??normalized
+}
 function agree(a:string|null,b:string|null):boolean{
   if(!a||!b)return false
   const x=canonical(a),y=canonical(b)
-  return Boolean(x&&y&&(x===y||(Math.min(x.length,y.length)>=5&&(x.includes(y)||y.includes(x)))))
+  const left=teamAlias(a),right=teamAlias(b)
+  return Boolean((x&&y&&(x===y||(Math.min(x.length,y.length)>=5&&(x.includes(y)||y.includes(x))))) || (left&&left===right))
 }
 function sameMatch(a:EventRow,b:EventRow){return agree(a.home,b.home)&&agree(a.away,b.away)}
 function sortRows(items:EventRow[]){return items.sort((a,b)=>(a.instant??Infinity)-(b.instant??Infinity)||fold(a.match).localeCompare(fold(b.match)))}
@@ -151,12 +160,17 @@ export function normalizeEvents(records:RawEvent[],settings:ZoneSettings=DEFAULT
     const p=parse(raw)
     let country=p.country??leagueCountry[fold(p.competition)]??null
     if(!country&&p.competition==='Bundesliga'&&/^Bundesliga \d+ⓧ:/.test(raw.name))country='Germany'
-    const existing=rows.find(e=>e.category_id===raw.category_id&&e.format===p.format&&e.date===p.date&&e.time===p.time&&
+    const existing=p.format==='unparsed'?undefined:rows.find(e=>e.category_id===raw.category_id&&e.format===p.format&&e.date===p.date&&e.time===p.time&&
       fold(e.competition)===fold(p.competition)&&fold(e.match)===fold(p.match)&&fold(e.sport)===fold(p.sport))
     const added=/^\d{1,12}$/.test(raw.added??'')?raw.added??null:null
     if(existing){
       if(!existing.streams.some(s=>s.stream_id===String(raw.stream_id)))existing.streams.push({stream_id:String(raw.stream_id),num:raw.num,quality:p.quality,language:p.language,added})
       existing.names_originales.push(raw.name)
+      if(p.format==='dated'&&p.date){
+        const created=addedDate(raw,settings.datedSourceTimezone)
+        if(created&&(Date.parse(created)-Date.parse(p.date))/86400000>7&&!existing.warnings.includes('fecha_muy_anterior_a_added'))
+          existing.warnings.push('fecha_muy_anterior_a_added')
+      }
       continue
     }
     const event:EventRow={
@@ -168,14 +182,18 @@ export function normalizeEvents(records:RawEvent[],settings:ZoneSettings=DEFAULT
       streams:[{stream_id:String(raw.stream_id),num:raw.num,quality:p.quality,language:p.language,added}],
       names_originales:[raw.name],source_formats:[p.format],cross_format_merged:false,original_event_count:1
     }
-    if(p.format==='dated'&&p.date&&p.time)attach(event,settings.datedSourceTimezone,settings.displayTimezone)
+    if(p.format==='dated'&&p.date&&p.time){
+      attach(event,settings.datedSourceTimezone,settings.displayTimezone)
+      const created=addedDate(raw,settings.datedSourceTimezone)
+      if(created && (Date.parse(created)-Date.parse(p.date))/86400000>7)event.warnings.push('fecha_muy_anterior_a_added')
+    }
     if(p.format==='espn_est'&&p.date&&p.time&&p.explicitZone)attach(event,p.explicitZone,settings.displayTimezone)
     rows.push(event)
   }
   const dated=rows.filter(e=>e.format==='dated'&&e.instant!==null)
   for(const e of rows.filter(r=>r.format==='time_only')){
     const raw= safe.filter(r=>e.streams.some(s=>s.stream_id===String(r.stream_id))&&r.category_id===e.category_id)
-    const anchors=[...new Set(raw.map(r=>addedDate(r)).filter((v):v is string=>v!==null))]
+    const anchors=[...new Set(raw.map(r=>addedDate(r,settings.compactSourceTimezone)).filter((v):v is string=>v!==null))]
     if(anchors.length!==1||!e.time)continue
     e.date=anchors[0];e.date_source='inferencia_desde_added';e.date_confidence='probable'
     e.warnings=e.warnings.filter(w=>w!=='fecha_no_indicada').concat('fecha_inferida_no_confirmada')
@@ -200,6 +218,7 @@ export function normalizeEvents(records:RawEvent[],settings:ZoneSettings=DEFAULT
   const link=new Map<EventRow,EventRow[]>(),reverse=new Map<EventRow,EventRow[]>()
   for(const d of dated)for(const e of rows.filter(x=>x.format==='time_only')){
     if(e.category_id!==d.category_id||e.date_source!=='cruce_con_evento_fechado'||e.instant!==d.instant||!sameMatch(e,d))continue
+    if(d.country&&e.country&&fold(d.country)!==fold(e.country))continue
     link.set(d,[...(link.get(d)??[]),e]);reverse.set(e,[...(reverse.get(e)??[]),d])
   }
   const used=new Set<EventRow>()

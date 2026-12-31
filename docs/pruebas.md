@@ -96,3 +96,8 @@ Se corrige el escape de las plantillas HTML de la agenda, se elimina una funció
 
 ### Revisión D2 v0.5.2
 Corrección del estrechamiento de nulabilidad del nodo DOM de la agenda: se guarda una referencia no nula antes de entrar en funciones anidadas. Sin cambios funcionales intencionales; compilación Cloudflare y pruebas pendientes de ejecutar.
+
+### Revisión D2 v0.5.3 — ampliación de paridad con Linux
+- El usuario confirmó que `v0.5.2` compila en Cloudflare y la interfaz es correcta en Android.
+- Añadidas 6 comprobaciones automáticas sobre fechas antiguas, ancla local de `added`, alias, independencia de registros no interpretables, EST/EDT y competencia sin país inequívoco.
+- Esta revisión exige `npm test && npm run build` antes de validar Android; no se presupone que pasen.
