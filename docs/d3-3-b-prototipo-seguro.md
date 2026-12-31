@@ -41,3 +41,6 @@ Cloudflare Access Worker-level y \`ctx.access\`: https://developers.cloudflare.c
 Cloudflare Fetch: https://developers.cloudflare.com/workers/runtime-apis/fetch/
 
 **No existen resultados de conectividad real Cloudflare -> Xtream.**
+
+## D3.3-B.1 — Verificación aislada de Access
+Preparado un Worker sin salida de red para estudiar exclusivamente protección de identidad: [d3-3-b1-access-aislado.md](d3-3-b1-access-aislado.md). Este código **no sustituye** el futuro diagnóstico de conectividad ni habilita su despliegue.

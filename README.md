@@ -111,3 +111,6 @@ Laboratorio sin conexiones Xtream: `npm run mock:catalog` sirve únicamente fixt
 
 ## D3.3-B v0.6.3 — diagnóstico anónimo preparado (NO desplegado)
 Código aislado en `scripts/d3-3-b/worker.mjs` con protección por identidad Access y destino fijo, sin credenciales Xtream. Pruebas automáticas sin red. **Por defecto no consulta ningún servidor**; faltan controles de un solo uso, configuración de Access y autorización para un despliegue separado. Ver [diseño](docs/d3-3-b-prototipo-seguro.md).
+
+## D3.3-B.1 v0.6.4 — comprobación de Access aislada
+Worker de laboratorio en `scripts/d3-3-b1/`, separado de la PWA y sin tráfico saliente. Rechaza identidades no autorizadas y no se desplegará antes de configurar Access. [Procedimiento](docs/d3-3-b1-access-aislado.md).

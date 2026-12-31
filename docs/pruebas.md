@@ -127,3 +127,6 @@ Añadido controlador sin red y servidor solo 127.0.0.1, token efímero y pruebas
 
 ## D3.3-B v0.6.3 — diagnóstico Cloudflare preparado
 Código aislado con dependencia de `ctx.access` simulada en tests, destino fijo y estado apagado por defecto. `npm test` incluye diez casos nuevos; `npm run build` no lo incorpora a la PWA. No se ha desplegado ni se ha probado conectividad real. Ver `docs/d3-3-b-prototipo-seguro.md`.
+
+## D3.3-B.1 v0.6.4 — laboratorio Access sin red
+Se añaden 9 pruebas de identidad simulada y un Worker sin upstream con configuración separada. Validación en Linux Mint y despliegue real **pendientes**. Consultar `docs/d3-3-b1-access-aislado.md`.

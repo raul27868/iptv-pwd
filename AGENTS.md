@@ -67,3 +67,5 @@ Evaluar la viabilidad de una aplicación web progresiva IPTV antes de decidir ab
 - D3.3-A v0.6.2: pasarela mock solo local en `scripts/mock-catalog-gateway.mjs` y `scripts/mock-catalog-server.mjs`. No importar a `src/`, no subir a Workers, no conectar Xtream ni poner secretos de proveedor. El token de laboratorio es efímero y NO sustituye Cloudflare Access.
 
 - D3.3-B v0.6.3: prototipo *no desplegable todavía* en `scripts/d3-3-b/worker.mjs`. No apuntar la configuración Wrangler de PWA a este código; no conectar Xtream real sin destino aprobado, Access Worker-level y control de un solo uso verificado. Solo tests con fetch simulado.
+
+- D3.3-B.1 v0.6.4: worker aislado de comprobación Access en `scripts/d3-3-b1`, sin `fetch`, sin origen Xtream y con rutas externas deshabilitadas. Nunca desplegarlo con `wrangler deploy` sin aprobación explícita, comprobación previa de Access y revisión de rutas/preview. No cambiar `wrangler.jsonc` de PWA.
