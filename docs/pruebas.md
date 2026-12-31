@@ -121,3 +121,6 @@ Corrección del estrechamiento de nulabilidad del nodo DOM de la agenda: se guar
 - Ejecutar `npm test` (12 pruebas D2 + 9 nuevas de catálogo) y `npm run build`; el build de Cloudflare no ejecuta necesariamente `npm test`.
 - Android: TV, Películas y Series muestran categorías y contenido ficticio, búsqueda y temporadas; Eventos mantiene categorías 226/330 separadas y la parrilla D2.
 - Sin peticiones al proveedor, backend, credenciales ni reproducción Xtream real. D3.3 requiere decisión de seguridad.
+
+## D3.3-A v0.6.2 — pasarela mock localhost
+Añadido controlador sin red y servidor solo 127.0.0.1, token efímero y pruebas automatizadas. Consultar [guía](d3-3-a-mock-local.md). Ejecución y compilación pendientes de validación local; no se ha cambiado `wrangler.jsonc` ni desplegado backend.

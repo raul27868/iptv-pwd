@@ -129,3 +129,6 @@ Eventos 226 y 330 se solicitarían como categorías distintas de TV y se procesa
 - Workers Static Assets y rutas API: https://developers.cloudflare.com/workers/static-assets/binding/
 - Workers límites: https://developers.cloudflare.com/workers/platform/limits/
 - Workers precios: https://developers.cloudflare.com/workers/platform/pricing/
+
+## Estado de D3.3-A
+El mock exclusivamente local se describe en [d3-3-a-mock-local.md](d3-3-a-mock-local.md). No incorpora proveedor ni backend Cloudflare. Su existencia **no autoriza D3.3-B**.

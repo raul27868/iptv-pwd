@@ -63,3 +63,5 @@ Evaluar la viabilidad de una aplicación web progresiva IPTV antes de decidir ab
 
 - D3.1 cerrado provisionalmente: `endpoint_reachable=false`, `tls_error` para el endpoint probado. No inferir inexistencia universal de HTTPS.
 - D3.2 v0.6.0: adaptador y fixtures sintéticos (`src/catalog-adapter.ts`, `src/catalog-fixtures.ts`); no introducir URL autenticada, fetch Xtream, credenciales ni backend hasta aprobación explícita en D3.3.
+
+- D3.3-A v0.6.2: pasarela mock solo local en `scripts/mock-catalog-gateway.mjs` y `scripts/mock-catalog-server.mjs`. No importar a `src/`, no subir a Workers, no conectar Xtream ni poner secretos de proveedor. El token de laboratorio es efímero y NO sustituye Cloudflare Access.

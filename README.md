@@ -105,3 +105,6 @@ Se añade [guía de verificación](docs/d3-1-verificacion-https.md) y `scripts/p
 
 ## D3.2 — Adaptador de catálogo (v0.6.0)
 D3.1 queda cerrado provisionalmente por fallo TLS del endpoint HTTPS probado; el proveedor no tiene prevista su habilitación, según el usuario. La pestaña Explorar utiliza ahora `src/catalog-adapter.ts` para convertir respuestas Xtream totalmente ficticias (`src/catalog-fixtures.ts`) en categorías, TV, VOD y series con temporadas/episodios. La parrilla 226 y 330 sigue independiente. Nueve nuevas pruebas de catálogo (`npm test`). Sin credenciales, pasarela, API real ni reproducción del proveedor.
+
+## D3.3-A — Prototipo local de pasarela (v0.6.2)
+Laboratorio sin conexiones Xtream: `npm run mock:catalog` sirve únicamente fixtures normalizados en `127.0.0.1:8789`, con token aleatorio temporal, rutas tipadas y rechazo de solicitudes no autorizadas. Guía: [D3.3-A](docs/d3-3-a-mock-local.md). **No existe un Worker API desplegado**, el mock no es apto para producción y las credenciales Xtream reales siguen fuera de la aplicación.
