@@ -49,3 +49,5 @@ Evaluar la viabilidad de una aplicación web progresiva IPTV antes de decidir ab
 - Fuentes de requisitos: `docs/cierre-poc.md`, `docs/diseno-xtream-android.md`, aplicación Linux `raul27868/IPTV` en `master`.
 - Mantener las categorías deportivas 226 y 330 independientes. En la parrilla conservar Hora, Encuentro, Competición, Señales y Observaciones, incluida «Hora de emisión probable» para inferencias.
 - No ejecutar consultas autenticadas HTTP desde una pasarela, ni incorporar proxy de vídeo, sin decisión explícita sobre seguridad y arquitectura.
+
+- D1 v0.4.0: la pestaña Explorar usa **solo datos sintéticos locales**, sin fetch, sin credenciales, sin playback Xtream. Mantener categorías 226/330 independientes. En D2 portar reglas reales de Linux con pruebas de paridad.

@@ -70,3 +70,12 @@ Fuente: DataBrighten muestra CC0 de 10 s H.264/AAC, URL HTTPS pública sin manif
 - Cast: versión v0.3.0; usuario confirmó funcionamiento desde Android. Linux Mint mostró «SDK Cast no disponible»; no es requisito.
 - Xtream: proveedor HTTP:80 accesible con 401 sin credenciales; no disponible HTTPS en puertos 80/443 probados; integración real pendiente.
 - Cierre documentado en [cierre-poc.md](cierre-poc.md). Diseño del siguiente ciclo en [diseno-xtream-android.md](diseno-xtream-android.md).
+
+## D1 v0.4.0 — pruebas manuales pendientes
+1. Confirmar commit y etiqueta visual `v0.4.0` en la PWA Cloudflare.
+2. Abrir **Explorar** en Chrome Android. Cambiar TV / Películas / Series / Eventos; comprobar las categorías y la búsqueda (incluido cero resultados y teclado móvil).
+3. En Series abrir una ficha, alternar temporadas y tocar episodio: aparece aviso demo, no reproducción privada.
+4. En Eventos seleccionar categoría 226, comprobar dos ejemplos y «Hora de emisión probable» solo en el caso previsto. Cambiar a categoría 330 y comprobar que son eventos distintos, no fusionados.
+5. En TV y Películas seleccionar elementos y verificar ficha. Tocar señales demo: no se abre URL privada ni se inicia vídeo.
+6. Volver a Xtream, Vídeo y Chromecast; comprobar que no se han perdido las pruebas de laboratorio. No introducir contraseñas en D1.
+7. Repetir navegación en Linux Mint. Cloudflare confirma build; la prueba en dispositivos corresponde al usuario.

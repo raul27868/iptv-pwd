@@ -85,3 +85,6 @@ La prueba exige Chrome compatible con Cast, origen HTTPS y un dispositivo Cast a
 La POC multimedia ha sido validada por el usuario en Android; Cast desde Linux Mint se excluye por no ser necesario. La app Linux en `raul27868/IPTV` es la referencia funcional para catálogo Xtream (TV, VOD, series), EPG y parrilla, preservando la separación de las categorías deportivas 226 y 330. La PWA sigue sin acceso directo al proveedor HTTP y no se implementará una pasarela sin decidir antes seguridad y arquitectura.
 
 Documentos oficiales de esta etapa: [Cierre y evidencia de POC](docs/cierre-poc.md) y [Diseño de integración Xtream en Android](docs/diseno-xtream-android.md).
+
+## D1 — Explorador táctil Xtream v0.4.0 (datos ficticios)
+Nueva pestaña **Explorar** como inicio de la PWA. Navegación independiente TV, Películas, Series y Eventos; selector de categorías, búsqueda inmediata, fichas, temporadas/episodios y alternativas de emisión de demostración. Las categorías de eventos 226 y 330 siguen separadas. La navegación muestra ejemplos sintéticos, **no** consulta Xtream, no carga URLs privadas ni inicia reproducción real; las pestañas de diagnóstico Xtream, Vídeo y Chromecast se mantienen disponibles. Próxima fase D2: normalizador de eventos en TypeScript, paridad con los algoritmos Linux. Ver `docs/pruebas.md`.

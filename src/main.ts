@@ -1,13 +1,15 @@
+import { mountCatalogExplorer } from './catalog-explorer'
 import { mountCastLab } from './cast-lab'
 import { createTsPlayer } from './ts-player'
 import { createHlsPlayer } from './hls-player'
 import { diagnoseXtream, type DiagnosticResult } from './xtream'
 import './style.css'
 
-const APP_VERSION = 'v0.3.1'
+const APP_VERSION = 'v0.4.0'
 
-type Tab = 'xtream' | 'video' | 'cast'
+type Tab = 'catalog' | 'xtream' | 'video' | 'cast'
 const tabs: { id: Tab; text: string }[] = [
+  { id: 'catalog', text: 'Explorar' },
   { id: 'xtream', text: '1 · Xtream' },
   { id: 'video', text: '2 · Vídeo' },
   { id: 'cast', text: '3 · Chromecast' },
@@ -17,6 +19,7 @@ const app = document.querySelector<HTMLDivElement>('#app')
 if (!app) throw new Error('No se encontró el elemento #app')
 
 const sections: Record<Tab, string> = {
+  catalog: '<div id="catalog-explorer"></div>',
   xtream: `
     <div class="section-heading">
       <h2>Acceso Xtream</h2>
@@ -87,12 +90,12 @@ function render(tab: Tab) {
     <main class="shell">
       <header class="top">
         <div class="brand-mark" aria-hidden="true">▶</div>
-        <div class="brand-text"><p class="eyebrow">Prueba de viabilidad · Hito 3</p><h1>IPTV Web <span>Laboratorio</span></h1></div>
+        <div class="brand-text"><p class="eyebrow">IPTV Android · D1</p><h1>IPTV Web <span>Laboratorio</span></h1></div>
         <span class="version">${APP_VERSION}</span>
       </header>
       <div class="intro">
         <h2>¿Es viable IPTV desde una PWA?</h2>
-        <p>Vamos a comprobarlo con evidencia. El laboratorio permite probar HLS HTTPS y MPEG-TS directo HTTPS de referencia. El Hito 3 incorpora una prueba Cast HLS HTTPS; los flujos Xtream HTTP siguen pendientes.</p>
+        <p>D1: exploración táctil de catálogo con datos ficticios. Las pruebas Xtream, HLS, MPEG-TS y Google Cast siguen disponibles; la conexión al proveedor HTTP real está pendiente.</p>
       </div>
       <nav class="tabs" aria-label="Áreas de diagnóstico" role="tablist">
         ${tabs.map(item => `<button type="button" class="tab ${item.id === tab ? 'active' : ''}" id="tab-${item.id}" role="tab" aria-selected="${item.id === tab}" aria-controls="test-panel" data-tab="${item.id}">${item.text}</button>`).join('')}
@@ -110,6 +113,7 @@ function render(tab: Tab) {
       </section>
       <footer>No almacenamos credenciales; los datos Xtream se usan solo durante la consulta. Cloudflare sirve exclusivamente la interfaz.</footer>
     </main>`
+  if (tab === 'catalog') mountCatalogExplorer(app)
   if (tab === 'xtream') {
     const form = app.querySelector<HTMLFormElement>('#xtream-form')
     const output = app.querySelector<HTMLDivElement>('#xtream-result')
@@ -247,6 +251,6 @@ function render(tab: Tab) {
     })
   })
 }
-render('xtream')
+render('catalog')
 window.addEventListener('online', () => render((app?.querySelector<HTMLButtonElement>('[aria-selected="true"]')?.dataset.tab ?? 'xtream') as Tab))
 window.addEventListener('offline', () => render((app?.querySelector<HTMLButtonElement>('[aria-selected="true"]')?.dataset.tab ?? 'xtream') as Tab))
