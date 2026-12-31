@@ -1,6 +1,6 @@
 # D3 — Arquitectura de integración Xtream con un proveedor HTTP
 
-**Estado:** diseño para evaluación; sin despliegue de pasarela y sin credenciales. **Versión documental:** v0.5.4. **Fecha:** 31/12/2026.
+**Estado:** D3.1 cerrado provisionalmente, D3.2 implementado con datos ficticios. Sin pasarela ni credenciales. **Versión documental:** v0.6.0. **Fecha:** 31/12/2026.
 
 ## 1. Punto de partida confirmado
 
@@ -69,3 +69,9 @@ No dar D3 por completado hasta registrar: endpoint o pasarela aceptada, pruebas 
 
 ## D3.1 — herramienta sin secretos (v0.5.5)
 Se incorpora una comprobación anónima y limitada de un **endpoint HTTPS proporcionado por el proveedor**: `scripts/probe_xtream_https.py`. No enumera puertos, no prueba servidores automáticamente, no sigue redirecciones ni introduce credenciales. Uso, interpretación y limitaciones en [d3-1-verificacion-https.md](d3-1-verificacion-https.md). La existencia de HTTPS/CORS autenticado y los medios siguen pendientes de verificación.
+
+## D3.1 — cierre provisional (31/12/2026)
+El usuario obtuvo `endpoint_reachable=false`, `error_category=tls_error` para el endpoint HTTPS probado. Estado: **HTTPS no operativo en el endpoint probado**. No se prevé que el proveedor habilite HTTPS, según el usuario. Esto no descarta cualquier otro endpoint posible.
+
+## D3.2 — contrato y simulador (v0.6.0)
+`src/catalog-adapter.ts` normaliza categorías, canales, películas, series y episodios a partir de respuestas `player_api.php` de demostración en `src/catalog-fixtures.ts`. Solo se conservan campos permitidos, nunca URL de vídeo ni contraseñas. `src/catalog-explorer.ts` consume resultados normalizados y mantiene eventos 226 y 330 separados. No hay acceso real al proveedor, pasarela ni reproducción Xtream. La decisión D3.3 sigue pendiente.

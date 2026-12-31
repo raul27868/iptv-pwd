@@ -113,3 +113,11 @@ Corrección del estrechamiento de nulabilidad del nodo DOM de la agenda: se guar
 - Añadidos `scripts/probe_xtream_https.py` y cuatro tests unitarios Python sin red en `tests/test_probe_xtream_https.py`; deben ejecutarse localmente.
 - **No** se ha probado aún el endpoint HTTPS oficial del proveedor ni autorizado acceso con credenciales.
 - Guía: [d3-1-verificacion-https.md](d3-1-verificacion-https.md).
+
+## D3.1 — cierre provisional
+- Resultado comunicado por el usuario: `endpoint_reachable=false`, `error_category=tls_error` para el endpoint HTTPS probado. No se prevé habilitación HTTPS. No supone comprobación de todos los endpoints posibles.
+
+## D3.2 v0.6.0 — pruebas pendientes
+- Ejecutar `npm test` (12 pruebas D2 + 9 nuevas de catálogo) y `npm run build`; el build de Cloudflare no ejecuta necesariamente `npm test`.
+- Android: TV, Películas y Series muestran categorías y contenido ficticio, búsqueda y temporadas; Eventos mantiene categorías 226/330 separadas y la parrilla D2.
+- Sin peticiones al proveedor, backend, credenciales ni reproducción Xtream real. D3.3 requiere decisión de seguridad.

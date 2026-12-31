@@ -1,4 +1,6 @@
 import { mountEventAgenda } from './event-agenda'
+import { XTREAM_SAMPLE } from './catalog-fixtures'
+import { normalizeCategories, normalizeItems, normalizeSeriesSeasons } from './catalog-adapter'
 // D1: interfaz táctil con datos sintéticos, sin solicitudes de red ni secretos.
 type Kind = 'tv' | 'vod' | 'series' | 'events'
 type Category = { id: string; kind: Kind; name: string }
@@ -10,31 +12,23 @@ const kinds: { id: Kind; label: string; icon: string }[] = [
   { id: 'events', label: 'Eventos', icon: '◷' }
 ]
 const categories: Category[] = [
-  { id: 'tv-news', kind: 'tv', name: 'Informativos · Demo' },
-  { id: 'tv-science', kind: 'tv', name: 'Ciencia · Demo' },
-  { id: 'vod-fiction', kind: 'vod', name: 'Ficción · Demo' },
-  { id: 'vod-doc', kind: 'vod', name: 'Documentales · Demo' },
-  { id: 'series-drama', kind: 'series', name: 'Drama · Demo' },
-  { id: 'series-science', kind: 'series', name: 'Ciencia · Demo' },
+  ...(['tv','vod','series'] as const).flatMap(kind=>normalizeCategories(kind,XTREAM_SAMPLE.categories[kind]).map(c=>({...c}))),
   { id: '226', kind: 'events', name: 'Categoría 226 · Fútbol (demo)' },
-  { id: '330', kind: 'events', name: 'Categoría 330 · Multideporte (demo)' }
+  { id: '330', kind: 'events', name: 'Categoría 330 · Multideporte (demo)' },
 ]
-const entries: Entry[] = [
-  { id: 't1', categoryId: 'tv-news', title: 'Canal Noticias Demo', subtitle: 'Canal de información', detail: 'Ficha ilustrativa. La EPG aún no está conectada.' },
-  { id: 't2', categoryId: 'tv-news', title: 'Actualidad 24 Demo', subtitle: 'Informativos', detail: 'Canal ficticio. No hay URL de emisión.' },
-  { id: 't3', categoryId: 'tv-science', title: 'Laboratorio TV', subtitle: 'Ciencia y tecnología', detail: 'Señal ficticia utilizada únicamente para navegación.' },
-  { id: 'm1', categoryId: 'vod-fiction', title: 'El horizonte imaginario', subtitle: 'Largometraje · Ficción', detail: 'Sinopsis de ejemplo: una expedición descubre una señal misteriosa.' },
-  { id: 'm2', categoryId: 'vod-doc', title: 'Océanos del futuro', subtitle: 'Documental · Naturaleza', detail: 'Ficha ficticia; próximamente detalles Xtream get_vod_info.' },
-  { id: 's1', categoryId: 'series-drama', title: 'La estación', subtitle: 'Serie · 2 temporadas', detail: 'Exploración de temporadas y episodios simulados.', seasons: [
-    { number: 1, episodes: ['El comienzo', 'Una nueva señal'] },
-    { number: 2, episodes: ['El regreso', 'Otro horizonte'] }
-  ] },
-  { id: 's2', categoryId: 'series-science', title: 'Pequeños experimentos', subtitle: 'Serie · 1 temporada', detail: 'Serie de demostración.', seasons: [{ number: 1, episodes: ['Luz', 'Sonido', 'Movimiento'] }] },
-  { id: 'e1', categoryId: '226', title: 'Equipo Azul vs Equipo Verde', subtitle: '18:30 · Liga de ejemplo · Fútbol', detail: 'Encuentro ficticio con hora declarada. Zona de visualización: Europe/Madrid.', signals: ['Emisión 1 · Calidad no indicada', 'Emisión 2 · Español'] },
-  { id: 'e2', categoryId: '226', title: 'Atlético Demo vs Unión Demo', subtitle: '21:00 · Copa de ejemplo · Fútbol', detail: 'Hora ficticia probable inferida solo para demostrar el aviso.', signals: ['Emisión 1 · Calidad no indicada'], probable: true },
-  { id: 'e3', categoryId: '330', title: 'Final de hockey de demostración', subtitle: '19:15 · Hockey hielo', detail: 'Evento multideporte ficticio; independiente de la categoría 226.', signals: ['Emisión 1 · Español'] },
-  { id: 'e4', categoryId: '330', title: 'Torneo de golf de ejemplo', subtitle: '22:10 · Golf', detail: 'Evento ficticio de golf. No se combinan categorías.', signals: ['Emisión 1 · Calidad no indicada'] }
-]
+const entries: Entry[] = (['tv','vod','series'] as const).flatMap(kind=>
+  normalizeCategories(kind,XTREAM_SAMPLE.categories[kind]).flatMap(category=>{
+    const source=XTREAM_SAMPLE.items[kind] as Record<string,unknown>
+    return normalizeItems(kind,category.id,source[category.id] ?? []).map(item=>{
+      const details=XTREAM_SAMPLE.details as Record<string,unknown>
+      const seasons=item.kind==='series' ? (()=>{
+        try{return normalizeSeriesSeasons(details[item.id]).map(s=>({number:s.number,episodes:s.episodes.map(e=>e.title)}))}
+        catch{return []}
+      })() : undefined
+      return {id:item.id,categoryId:item.categoryId,title:item.title,subtitle:item.subtitle,detail:item.detail,seasons}
+    })
+  })
+)
 function esc(value: string): string {
   return value.replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[ch] || ch)
 }

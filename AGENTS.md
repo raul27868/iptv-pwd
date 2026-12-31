@@ -60,3 +60,6 @@ Evaluar la viabilidad de una aplicación web progresiva IPTV antes de decidir ab
 - D3: revisar `docs/d3-arquitectura-xtream.md`. No implementar ni desplegar una pasarela HTTP/HTTPS, ni conectar con credenciales reales, hasta autorización explícita y revisión de seguridad. D3.2 puede usar únicamente fixtures sintéticos.
 
 - D3.1 v0.5.5: `scripts/probe_xtream_https.py` realiza un GET **anónimo**, solo a un endpoint HTTPS explícito, sin mostrar el host ni seguir redirects. Nunca incorporar usuarios, passwords, URLs autenticadas, escaneo de puertos ni logs de cuerpos HTTP.
+
+- D3.1 cerrado provisionalmente: `endpoint_reachable=false`, `tls_error` para el endpoint probado. No inferir inexistencia universal de HTTPS.
+- D3.2 v0.6.0: adaptador y fixtures sintéticos (`src/catalog-adapter.ts`, `src/catalog-fixtures.ts`); no introducir URL autenticada, fetch Xtream, credenciales ni backend hasta aprobación explícita en D3.3.

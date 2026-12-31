@@ -102,3 +102,6 @@ El usuario confirmó Cloudflare `Ready` y **12/12 pruebas automáticas aprobadas
 
 ### D3.1 v0.5.5 — diagnóstico HTTPS anónimo
 Se añade [guía de verificación](docs/d3-1-verificacion-https.md) y `scripts/probe_xtream_https.py` para comprobar **solo un endpoint HTTPS oficial conocido**, sin usuario/contraseña ni enumeración de puertos. Ejecutar localmente tras conocer la dirección real facilitada por el proveedor. No se ha habilitado backend, pasarela ni acceso Xtream real.
+
+## D3.2 — Adaptador de catálogo (v0.6.0)
+D3.1 queda cerrado provisionalmente por fallo TLS del endpoint HTTPS probado; el proveedor no tiene prevista su habilitación, según el usuario. La pestaña Explorar utiliza ahora `src/catalog-adapter.ts` para convertir respuestas Xtream totalmente ficticias (`src/catalog-fixtures.ts`) en categorías, TV, VOD y series con temporadas/episodios. La parrilla 226 y 330 sigue independiente. Nueve nuevas pruebas de catálogo (`npm test`). Sin credenciales, pasarela, API real ni reproducción del proveedor.
