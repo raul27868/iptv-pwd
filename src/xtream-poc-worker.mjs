@@ -1,6 +1,12 @@
 // POC Xtream real: metadatos solamente, sin proxy multimedia ni almacenamiento de credenciales.
 // El endpoint HTTP Xtream está fijado en un secreto de Worker, nunca lo indica el cliente.
+import {accessConfigured,verifyAccess} from "./xtream-poc-access.mjs";
+import {activeWindow} from "./xtream-poc-quota.mjs";
+export {PocQuota} from "./xtream-poc-quota.mjs";
 const LIMIT=16*1024*1024;
+const REQUEST_LIMIT=4096;
+const QUOTA_ID="single-experiment-v1";
+const ALLOWED_FIELDS=new Set(["op","kind","categoryId","id","username","password","accessKey"]);
 const ID=/^\d{1,15}$/;
 const OPS={
   categories:{tv:"get_live_categories",vod:"get_vod_categories",series:"get_series_categories"},
@@ -19,8 +25,34 @@ function safeOrigin(input){
   try{u=new URL(input)}catch{return null}
   if(u.protocol!=="http:"||u.pathname!=="/"||u.search||u.hash||u.username||u.password)return null;
   const h=u.hostname.toLowerCase();
-  if(!h||h==="localhost"||h.endsWith(".local")||h.endsWith(".internal")||h.startsWith("127.")||h.startsWith("10.")||h.startsWith("192.168.")||h.startsWith("169.254.")||h==="0.0.0.0"||h==="[::1]"||/^172\.(1[6-9]|2\d|3[01])\./.test(h))return null;
+  // Only an operator-configured public DNS name (or public IPv4 literal), no alternate URL.
+  if(!h.includes(".")||h.endsWith(".")||h.endsWith(".local")||h.endsWith(".internal")||h.endsWith(".localhost")||h.includes(":"))return null;
+  if(/^\d+\.\d+\.\d+\.\d+$/.test(h)){
+    const [a,b,c]=h.split(".").map(Number);
+    if(a===0||a===10||a===127||a>=224||a===169&&b===254||a===172&&b>=16&&b<=31||
+       a===192&&(b===168||b===0||b===88&&c===99)||a===100&&b>=64&&b<=127||
+       a===198&&(b===18||b===19||b===51&&c===100)||a===203&&b===0&&c===113)return null;
+  }else if(!/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(h))return null;
   return u.origin;
+}
+async function authorize(request,env,verify){
+  const host=env.POC_HOSTNAME;
+  if(typeof host!=="string"||!/^iptv-xtream-v061-poc\.[a-z0-9-]+\.workers\.dev$/.test(host)||!accessConfigured(env))return error(503,"access_not_configured");
+  const u=new URL(request.url);
+  if(u.protocol!=="https:"||u.host!==host)return error(403,"host_forbidden");
+  try{
+    if(!await verify(request,env))return error(403,"access_forbidden");
+  }catch{return error(503,"access_unavailable")}
+  return null;
+}
+async function reserve(env){
+  try{
+    const ns=env.POC_QUOTA;
+    const response=await ns.get(ns.idFromName(QUOTA_ID)).fetch("https://quota.internal/reserve",{method:"POST"});
+    if(response.status===204)return null;
+    if(response.status===429)return error(429,"quota_exhausted_or_rate_limited");
+  }catch{}
+  return error(503,"quota_unavailable");
 }
 function scrub(op,kind,value){
   if(op==="categories"){
@@ -57,7 +89,7 @@ function scrub(op,kind,value){
   }
   throw Error("action");
 }
-async function readLimited(response){
+async function readLimited(response,limit=LIMIT){
   const reader=response.body?.getReader();
   if(!reader)throw Error("empty");
   const parts=[];let total=0;
@@ -65,7 +97,7 @@ async function readLimited(response){
     while(true){
       const {value,done}=await reader.read();
       if(done)break;
-      total+=value.byteLength;if(total>LIMIT)throw Error("size");
+      total+=value.byteLength;if(total>limit)throw Error("size");
       parts.push(value);
     }
   }finally{try{await reader.cancel()}catch{}}
@@ -73,22 +105,24 @@ async function readLimited(response){
   for(const p of parts){out.set(p,offset);offset+=p.length}
   return JSON.parse(new TextDecoder().decode(out));
 }
-export function createApi(fetcher=fetch){
+export function createApi(fetcher=fetch,verify=verifyAccess){
   return async function api(request,env={}){
     const u=new URL(request.url);
     if(u.pathname!=="/api/xtream")return error(404,"not_found");
     if(request.method!=="POST")return error(405,"method_not_allowed");
     if(u.search)return error(400,"invalid_parameters");
-    // Impedir peticiones de otros orígenes cuando Origin está presente.
-    const origin=request.headers.get("origin");
-    if(origin&&origin!==u.origin)return error(403,"origin_forbidden");
+    const denied=await authorize(request,env,verify);
+    if(denied)return denied;
+    if(request.headers.get("origin")!==u.origin)return error(403,"origin_forbidden");
+    const window=activeWindow(env);
+    if(!window)return error(503,"poc_disabled_or_expired");
     if(!/^application\/json(?:\s*;|$)/i.test(request.headers.get("content-type")||""))return error(415,"json_required");
-    if(Number(request.headers.get("content-length"))>4096)return error(413,"request_too_large");
+    if(Number(request.headers.get("content-length"))>REQUEST_LIMIT)return error(413,"request_too_large");
     let body;
-    try{const raw=await request.text();if(raw.length>4096)return error(413,"request_too_large");body=JSON.parse(raw)}catch{return error(400,"invalid_json")}
+    try{body=await readLimited(request,REQUEST_LIMIT)}catch(e){return e?.message==="size"?error(413,"request_too_large"):error(400,"invalid_json")}
     if(!body||typeof body!=="object"||Array.isArray(body))return error(400,"invalid_json");
-    if(env.POC_ENABLED!=="YES")return error(503,"poc_disabled");
-    if(typeof env.POC_ACCESS_KEY!=="string"||env.POC_ACCESS_KEY.length<32)return error(503,"access_not_configured");
+    if(Object.keys(body).some(k=>!ALLOWED_FIELDS.has(k)))return error(400,"invalid_parameters");
+    if(typeof env.POC_ACCESS_KEY!=="string"||env.POC_ACCESS_KEY.length<32||env.POC_ACCESS_KEY.length>256)return error(503,"access_not_configured");
     // Comparación digest constante; no registrar el access key.
     if(typeof body.accessKey!=="string"||body.accessKey.length>256)return error(401,"unauthorized");
     const enc=new TextEncoder();
@@ -100,7 +134,7 @@ export function createApi(fetcher=fetch){
     for(let i=0;i<x.length;i++)mismatch|=x[i]^y[i];
     if(mismatch!==0)return error(401,"unauthorized");
     const kind=body.kind,op=body.op;
-    if(!OPS[op]||!OPS[op][kind])return error(400,"invalid_action");
+    if(typeof op!=="string"||typeof kind!=="string"||!Object.hasOwn(OPS,op)||!Object.hasOwn(OPS[op],kind))return error(400,"invalid_action");
     if(typeof body.username!=="string"||typeof body.password!=="string"||!body.username||!body.password||body.username.length>128||body.password.length>128)return error(400,"invalid_credentials");
     if(op==="items"&&!ident(body.categoryId))return error(400,"invalid_category");
     if(op==="details"&&!ident(body.id))return error(400,"invalid_id");
@@ -112,8 +146,13 @@ export function createApi(fetcher=fetch){
     if(op==="details")params.set(kind==="series"?"series_id":"vod_id",body.id);
     if(op==="epg")params.set("stream_id",body.id);
     const target=base+"/player_api.php?"+params.toString();
+    const blocked=await reserve(env);
+    if(blocked)return blocked;
+    // Do not dispatch after the window, even if a reservation was slow.
+    const remaining=window.end-Date.now();
+    if(remaining<=0)return error(503,"poc_disabled_or_expired");
     const controller=new AbortController();
-    const timeout=setTimeout(()=>controller.abort(),25000);
+    const timeout=setTimeout(()=>controller.abort(),Math.min(25000,remaining));
     try{
       const response=await fetcher(target,{method:"GET",redirect:"manual",signal:controller.signal,headers:{accept:"application/json"},cf:{cacheTtl:0}});
       if(response.status>=300&&response.status<400){try{await response.body?.cancel()}catch{};return error(502,"provider_redirect")}
@@ -132,6 +171,8 @@ export default {
   async fetch(request,env){
     const url=new URL(request.url);
     if(url.pathname.startsWith("/api/"))return api(request,env);
+    const denied=await authorize(request,env,verifyAccess);
+    if(denied)return denied;
     return env.ASSETS.fetch(request);
   }
 };

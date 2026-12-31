@@ -65,3 +65,5 @@ Evaluar la viabilidad de una aplicación web progresiva IPTV antes de decidir ab
 - D3.2 v0.6.0: adaptador y fixtures sintéticos (`src/catalog-adapter.ts`, `src/catalog-fixtures.ts`); no introducir URL autenticada, fetch Xtream, credenciales ni backend hasta aprobación explícita en D3.3.
 
 - POC v0.6.1-poc.1: rama poc-xtream-real-v061 creada desde commit 5735b758. Worker aislado wrangler.poc.jsonc. No fusionar a develop/main ni guardar credenciales/host real en Git. La conexión HTTP del proveedor no está cifrada. Sin vídeo/streaming, sin rate limit global; proteger clave POC y no usar como servicio multiusuario.
+
+- POC v0.6.1-poc.2: rama aislada; Access RS256 validado en todas las rutas (Static Assets no propaga ctx.access), hostname fijo, previews desactivadas, API fail-closed, ventana UTC 30 min y Durable Object SQLite singleton con 10 admisiones/60 s y máximo 100 total, sin reset. No configurar secretos ni desplegar (ni siquiera apagado) sin aprobación separada; activar Xtream HTTP requiere autorización adicional. No alterar otros Workers ni cambiar el plan Free. Ver docs/poc-xtream-real-v061.md.

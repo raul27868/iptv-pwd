@@ -1,9 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {createApi} from '../src/xtream-poc-worker.mjs'
+import worker,{createApi as createWorkerApi} from '../src/xtream-poc-worker.mjs'
+import {createAccessVerifier} from '../src/xtream-poc-access.mjs'
+import {activeWindow,evaluateAdmission,PocQuota,MAX_ATTEMPTS,WINDOW_MS} from '../src/xtream-poc-quota.mjs'
 import {encryptLocal,decryptLocal} from '../src/xtream-real.ts'
-const env={POC_ENABLED:'YES',POC_ACCESS_KEY:'a'.repeat(40),XTREAM_ORIGIN:'http://provider.example.org'}
-const request=(body,method='POST',origin='https://poc.example.org')=>new Request('https://poc.example.org/api/xtream',{
+const HOST='iptv-xtream-v061-poc.test-account.workers.dev'
+const ORIGIN='https://'+HOST
+const start=new Date(Date.now()-10000).toISOString()
+const env={POC_ENABLED:'YES',POC_STARTED_AT:start,POC_HOSTNAME:HOST,POC_ACCESS_TEAM:'fixture-team',POC_ACCESS_AUD:'fixture-aud',POC_ACCESS_EMAIL:'fixture@example.org',POC_ACCESS_KEY:'a'.repeat(40),XTREAM_ORIGIN:'http://provider.example.org',POC_QUOTA:{idFromName:name=>name,get:()=>({fetch:async()=>new Response(null,{status:204})})}}
+const createApi=fetcher=>createWorkerApi(fetcher,async()=>true) // explicit synthetic gate for legacy catalog tests
+const request=(body,method='POST',origin=ORIGIN)=>new Request(ORIGIN+'/api/xtream',{
  method,headers:{'content-type':'application/json','origin':origin},
  body:method==='POST'?JSON.stringify(body):undefined
 })
@@ -20,10 +26,10 @@ test('POC API: accessKey inválida sin fetch',async()=>{
 })
 test('POC API: no permite host arbitrario, acción libre ni origen cruzado',async()=>{
  let count=0;const api=createApi(async()=>{count++;throw Error('network')})
- assert.equal((await api(request({op:'categories',kind:'tv',host:'http://internal',...login}),env)).status,502)
+ assert.equal((await api(request({op:'categories',kind:'tv',host:'http://internal',...login}),env)).status,400)
  assert.equal((await api(request({op:'fetch',kind:'tv',...login}),env)).status,400)
  assert.equal((await api(request({op:'categories',kind:'tv',...login},'POST','https://evil.example.org'),env)).status,403)
- assert.equal(count,1)
+ assert.equal(count,0)
 })
 test('POC API: categorías normalizadas sin secretos',async()=>{
  let url=''
@@ -70,4 +76,134 @@ test('POC bóveda: AES-GCM cifra sin exponer texto y restaura con frase',async()
  assert.equal(saved.includes(login.password),false)
  assert.deepEqual(await decryptLocal(saved,'una frase larga y secreta'),login)
  await assert.rejects(decryptLocal(saved,'frase incorrecta'))
+})
+
+const normalBody={op:'categories',kind:'tv',...login}
+const mockQuota=status=>({idFromName:name=>{assert.equal(name,'single-experiment-v1');return name},get:()=>({fetch:async(...args)=>{assert.equal(args[1].method,'POST');assert.equal(args[1].body,undefined);return new Response(null,{status})}})})
+test('POC seguridad: sin Access, cabecera falsa, host alternativo o HTTP nunca se consulta proveedor',async()=>{
+ let count=0;const api=createWorkerApi(async()=>{count++;throw Error('network')})
+ assert.equal((await api(request(normalBody),env)).status,403)
+ const forged=request(normalBody);forged.headers.set('cf-access-authenticated-user-email',env.POC_ACCESS_EMAIL)
+ assert.equal((await api(forged,env)).status,403)
+ const gate=createApi(async()=>{count++;throw Error('network')})
+ for(const host of ['https://preview-'+HOST,'http://'+HOST,'https://different.example.org']){
+  const wrong=new Request(host+'/api/xtream',{method:'POST',headers:{'content-type':'application/json','origin':host},body:JSON.stringify(normalBody)})
+  assert.equal((await gate(wrong,env)).status,403)
+ }
+ assert.equal(count,0)
+})
+test('POC seguridad: archivos estáticos bloqueados sin JWT aun con ASSETS',async()=>{
+ let count=0
+ const assets={fetch:async()=>{count++;return new Response('asset')}}
+ const r=await worker.fetch(new Request(ORIGIN+'/'),{...env,ASSETS:assets})
+ assert.equal(r.status,403);assert.equal(count,0)
+})
+test('POC seguridad: configuración de Access ausente o verificación no disponible bloquea',async()=>{
+ let count=0;const api=createWorkerApi(async()=>{count++;throw Error('network')},async()=>{throw Error('keys')})
+ for(const k of ['POC_HOSTNAME','POC_ACCESS_TEAM','POC_ACCESS_EMAIL','POC_ACCESS_AUD']){
+  assert.equal((await api(request(normalBody),{...env,[k]:undefined})).status,503)
+ }
+ assert.equal((await api(request(normalBody),env)).status,503)
+ assert.equal(count,0)
+})
+test('POC seguridad: exige Origin, límite de bytes sin Content-Length y allowlist propia',async()=>{
+ let count=0;const api=createApi(async()=>{count++;throw Error('network')})
+ const noOrigin=request(normalBody);noOrigin.headers.delete('origin')
+ assert.equal((await api(noOrigin,env)).status,403)
+ const oversize=request({...normalBody,username:'é'.repeat(2100)});assert.equal(oversize.headers.has('content-length'),false)
+ assert.equal((await api(oversize,env)).status,413)
+ for(const [op,kind] of [['constructor','constructor'],['categories','toString'],['__proto__','tv']]){
+  assert.equal((await api(request({...normalBody,op,kind}),env)).status,400)
+ }
+ assert.equal(count,0)
+})
+test('POC seguridad: origen no público o redirección no alcanzable desde la API',async()=>{
+ let count=0;const api=createApi(async()=>{count++;throw Error('network')})
+ for(const origin of ['http://[::1]','http://100.64.0.1','http://169.254.169.254','http://10.1.2.3','http://hidden.internal','http://example.org/path','http://example.org?x=1']){
+  assert.equal((await api(request(normalBody),{...env,XTREAM_ORIGIN:origin})).status,503)
+ }
+ assert.equal(count,0)
+})
+test('POC seguridad: reserva global obligatoria, fallos y bloqueo impiden fetch',async()=>{
+ let count=0;const api=createApi(async()=>{count++;return new Response('[]')})
+ for(const [quota,status] of [[undefined,503],[mockQuota(429),429],[mockQuota(503),503],[mockQuota(200),503]]){
+  assert.equal((await api(request(normalBody),{...env,POC_QUOTA:quota})).status,status)
+ }
+ assert.equal(count,0)
+ assert.equal((await api(request(normalBody),{...env,POC_QUOTA:mockQuota(204)})).status,200)
+ assert.equal(count,1)
+})
+test('POC seguridad: el fallo de proveedor consume reserva sin reintentar',async()=>{
+ let reserved=0,fetched=0
+ const quota={idFromName:n=>n,get:()=>({fetch:async()=>{reserved++;return new Response(null,{status:204})}})}
+ const api=createApi(async()=>{fetched++;assert.equal(reserved,1);throw Error('network')})
+ assert.equal((await api(request(normalBody),{...env,POC_QUOTA:quota})).status,502)
+ assert.equal(fetched,1);assert.equal(reserved,1)
+})
+test('POC seguridad: ventana cerrada, futura o malformada impide reserva y fetch',async()=>{
+ let count=0;const api=createApi(async()=>{count++;return new Response('[]')})
+ const quota={idFromName:()=>{count++;throw Error('quota')}}
+ for(const v of [undefined,'bad',new Date(Date.now()+60000).toISOString(),new Date(Date.now()-WINDOW_MS-1000).toISOString()]){
+  assert.equal((await api(request(normalBody),{...env,POC_STARTED_AT:v,POC_QUOTA:quota})).status,503)
+ }
+ assert.equal(count,0)
+})
+test('POC cuota: límite deslizante de diez y frontera temporal exacta',()=>{
+ const t=1000000,window={start:t,end:t+WINDOW_MS}
+ let state
+ for(let i=0;i<10;i++){const r=evaluateAdmission(state,window,t+i);assert.equal(r.status,204);state=r.state}
+ assert.equal(evaluateAdmission(state,window,t+59999).status,429)
+ assert.equal(evaluateAdmission(state,window,t+60000).status,204)
+ assert.equal(evaluateAdmission(state,window,t+WINDOW_MS).status,503)
+})
+test('POC cuota: máximo 100, sin reinicio por nueva ventana ni estado corrupto',()=>{
+ const t=1000000,window={start:t,end:t+WINDOW_MS}
+ let state
+ for(let i=0;i<MAX_ATTEMPTS;i++){const r=evaluateAdmission(state,window,t+Math.floor(i/10)*60000);assert.equal(r.status,204);state=r.state}
+ assert.equal(evaluateAdmission(state,window,t+600000).status,429)
+ assert.equal(evaluateAdmission(state,{start:t+600000,end:t+600000+WINDOW_MS},t+600001).status,503)
+ assert.equal(evaluateAdmission({start:t,times:[t+1]},window,t).status,503)
+})
+test('POC cuota: clase Durable Object conserva estado y rechaza simultáneas; simulación de storage SQLite',async()=>{
+ const data=new Map(),storage={transactionSync:f=>f(),kv:{get:k=>data.get(k),put:(k,v)=>data.set(k,structuredClone(v))}}
+ const reserve=()=>new Request('https://quota.internal/reserve',{method:'POST'})
+ const object=new PocQuota({storage},env)
+ const statuses=(await Promise.all(Array.from({length:11},()=>object.fetch(reserve())))).map(r=>r.status)
+ assert.equal(statuses.filter(s=>s===204).length,10)
+ assert.equal(statuses.filter(s=>s===429).length,1)
+ assert.equal((await new PocQuota({storage},env).fetch(reserve())).status,429)
+ assert.equal((await new PocQuota({storage},{...env,POC_STARTED_AT:new Date(Date.now()-2000).toISOString()}).fetch(reserve())).status,503)
+ assert.equal((await new PocQuota({storage},{...env,POC_ENABLED:'NO'}).fetch(reserve())).status,503)
+})
+test('POC JWT: RS256, emisor, audiencia, correo, tiempo, tipo, firma y claves HTTPS',async()=>{
+ const pair=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify'])
+ const publicKey=await crypto.subtle.exportKey('jwk',pair.publicKey)
+ const now=Math.floor(Date.now()/1000),issuer='https://fixture-team.cloudflareaccess.com'
+ let keyFetches=0
+ const verifier=createAccessVerifier(async(url,opts)=>{
+  keyFetches++;assert.equal(url,issuer+'/cdn-cgi/access/certs');assert.equal(opts.redirect,'error')
+  return Response.json({keys:[{...publicKey,kid:'fixture-key',alg:'RS256',use:'sig'}]})
+ },()=>now*1000)
+ const b64=obj=>Buffer.from(JSON.stringify(obj)).toString('base64url')
+ const valid={iss:issuer,aud:[env.POC_ACCESS_AUD],email:env.POC_ACCESS_EMAIL,type:'app',iat:now-1,nbf:now-1,exp:now+60}
+ async function token(overrides={},header={}){
+  const first=b64({alg:'RS256',kid:'fixture-key',...header})+'.'+b64({...valid,...overrides})
+  const signature=await crypto.subtle.sign('RSASSA-PKCS1-v1_5',pair.privateKey,new TextEncoder().encode(first))
+  return first+'.'+Buffer.from(signature).toString('base64url')
+ }
+ const withJwt=t=>{const req=request(normalBody);req.headers.set('cf-access-jwt-assertion',t);return req}
+ const good=await token()
+ assert.equal(await verifier(withJwt(good),env),true)
+ for(const claims of [{iss:'https://evil.example'},{aud:['wrong']},{email:'other@example.org'},{exp:now},{nbf:now+1},{iat:now+1},{type:'org'}]){
+  assert.equal(await verifier(withJwt(await token(claims)),env),false)
+ }
+ assert.equal(await verifier(withJwt(await token({},{alg:'none'})),env),false)
+ assert.equal(await verifier(withJwt(await token({},{kid:'unknown'})),env),false)
+ const parts=good.split('.');parts[2]=(parts[2][0]==='A'?'B':'A')+parts[2].slice(1)
+ assert.equal(await verifier(withJwt(parts.join('.')),env),false)
+ let calls=0
+ const api=createWorkerApi(async()=>{calls++;return new Response('[]')},verifier)
+ assert.equal((await api(withJwt(good),env)).status,200)
+ assert.equal((await api(withJwt(parts.join('.')),env)).status,403)
+ assert.equal(calls,1);assert.equal(keyFetches,1)
 })

@@ -108,3 +108,6 @@ D3.1 queda cerrado provisionalmente por fallo TLS del endpoint HTTPS probado; el
 
 ## POC Xtream real basada en v0.6.1
 Rama independiente poc-xtream-real-v061: añade pestaña de catálogo real con Worker mismo origen y credenciales opcionalmente cifradas en Android. Sin reproducción Xtream. Consultar docs/poc-xtream-real-v061.md; no modificar despliegue actual.
+
+### Revisión v0.6.1-poc.2 — controles preventivos
+Cloudflare Access (JWT RS256 validado también en Worker), hostname exclusivo, sin previews, API apagada por defecto, cuota global persistente (10 admisiones/60 s, 100 totales, ventana 30 min). Durable Object SQLite separado compatible con Workers Free; limita consultas al proveedor, no todas las invocaciones de la cuenta. No se ha desplegado; primero validar offline y pedir aprobación de despliegue apagado; activación autenticada HTTP necesita autorización adicional. Ver [guía operativa POC](docs/poc-xtream-real-v061.md).

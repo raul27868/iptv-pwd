@@ -1,49 +1,46 @@
 # POC Xtream real basada en v0.6.1
 
-Rama: poc-xtream-real-v061. Commit base: 5735b758. Versión visible: v0.6.1-poc.1.
+Rama: poc-xtream-real-v061. Commit base: 5735b758. Versión visible: v0.6.1-poc.2.
 
-## Objetivo
-Consultar el catálogo REAL de TV, películas, series y episodios desde Chrome Android mediante la PWA HTTPS y un Cloudflare Worker de metadatos de solo lectura. NO incluye reproducción Xtream ni Chromecast del proveedor; las pestañas multimedia originales no cambian. Las categorías de TV 226 y 330 son independientes.
+## Objetivo y límites
+Consultar exclusivamente metadatos de TV, películas, series y episodios mediante Chrome Android → HTTPS Worker aislado → HTTP proveedor autorizado. NO incluye reproducción Xtream, proxy multimedia, Cast del proveedor ni transcodificación. Las categorías 226 y 330 siguen independientes. La PWA anterior, main y develop se mantienen intactos.
 
-## Credenciales
-Las cookies NO cifran por sí mismas las contraseñas. La opción Guardar cifrado utiliza Web Crypto AES-GCM, sal e IV aleatorios y una clave PBKDF2 derivada de una frase de desbloqueo de 12+ caracteres. Solo se almacena el paquete cifrado en localStorage del origen Android. La frase de desbloqueo jamás sale del dispositivo. Tras desbloquear, las credenciales se envían por HTTPS al Worker en POST JSON; el Worker no las guarda y las usa en el GET HTTP al proveedor, donde viajan SIN CIFRAR y son susceptibles de interceptación. Esta bóveda web no equivale a Android Keystore y no protege de JavaScript malicioso del mismo origen.
+Las contraseñas se cifran opcionalmente en Android con AES-GCM/PBKDF2 (frase de 12+ caracteres; solo blob en localStorage). La frase no sale del dispositivo. Tras desbloquear, las credenciales se envían por HTTPS al Worker, pero el GET HTTP al proveedor lleva usuario y contraseña SIN CIFRAR en el querystring. Existe riesgo de interceptación, logs del proveedor y compromiso del navegador. La bóveda no equivale a Android Keystore. No introducir datos reales hasta autorización explícita del operador y acceso autorizado al catálogo.
 
-## Aislamiento
-Se usa wrangler.poc.jsonc, nombre iptv-xtream-v061-poc, diferente del Worker actual. El wrangler.jsonc existente no se modifica. Ni main ni develop se modifican. Se conserva el catálogo ficticio en Explorar. La pestaña nueva es Xtream REAL.
+## Barreras de v0.6.1-poc.2
+- Worker separado: `iptv-xtream-v061-poc`, archivo `wrangler.poc.jsonc`; previews desactivadas, sin rutas ni dominios alternativos.
+- Access específico del Worker/hostname (NO una política para todos los Workers), permitir exclusivamente la cuenta/correo autorizado, sin bypass; firma RS256. El Worker comprueba HTTPS, hostname exacto, JWT de aplicación firmado (`Cf-Access-Jwt-Assertion`, emisor del equipo, audiencia, correo, tiempo y firma RS256 con JWKS HTTPS). No confía en cabeceras de identidad sin firma. Static Assets no propaga `ctx.access`, por lo que todas las rutas pasan primero por la verificación JWT. Fuente: https://developers.cloudflare.com/workers/configuration/cloudflare-access/ y https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/
+- POST mismo origen con clave privada independiente; no aceptar host/acción libre, IDs no válidos, redirecciones upstream ni cuerpos de solicitud mayores de 4096 bytes. Solo origen HTTP fijado por el operador: sin ruta, parámetros, credenciales ni destinos privados literales. Esto no valida por sí solo DNS del proveedor; usar exclusivamente el host legítimo conocido.
+- La API está deshabilitada si falta `POC_ENABLED=YES`, inicio UTC válido, cualquier configuración de Access, secreto Xtream o binding de cuota.
+- Una ventana fija de **30 min** desde `POC_STARTED_AT` (UTC ISO canónico). Una reserva global atómica por consulta autorizada, previa al fetch: **10 en cualquier intervalo deslizante de 60 s** y **100 en toda la POC**. Se cuentan también intentos fallidos y reservas sin fetch; no se reintenta automáticamente. Se revalida el tiempo antes de enviar y se limita el timeout al menor entre 25 s y tiempo restante; no garantiza cancelar upstream si ya recibió la petición.
+- Durable Object SQLite singleton: `POC_QUOTA` / `PocQuota`, migración `quota-v1`. Persiste únicamente inicio y marcas temporales, no credenciales, correos, URLs ni catálogo. No hay reset automático al desplegar, reiniciar, apagar o cambiar el inicio una vez admitida una consulta. Una segunda campaña requerirá otro diseño y aprobación. Fallo de binding, estado inconsistente o reserva no disponible implica 503 sin fetch.
+- Observabilidad deshabilitada en config. No compartir logs, capturas de Network, JWT, IDs de cuenta, correo, rutas autenticadas ni secretos. Consultar solo resultados agregados no sensibles.
+- Workers Free: límite compartido de cuenta 100.000 invocaciones/día y CPU 10 ms/invocación; la cuota de 100 limita intentos al proveedor, NO todas las invocaciones de Cloudflare (JWT, assets, rechazos, etc.) ni otros Workers. Durable Objects SQLite está disponible en Free con sus propios límites. No contratar Paid ni cambiar límites/controles de toda la cuenta. Las listas grandes pueden exceder límites CPU/memoria/plazo; pendiente medir. Fuente: https://developers.cloudflare.com/workers/platform/limits/ y https://developers.cloudflare.com/durable-objects/platform/limits/
 
-## Validación Linux Mint antes de desplegar
-1. cd ~/Documentos/iptv-pwd
-2. git status --short  (debe estar limpio)
-3. git fetch origin
-4. git switch poc-xtream-real-v061
-5. npm install
-6. npm test
-7. npm run build
-8. npx wrangler deploy --dry-run --config wrangler.poc.jsonc
+## Validación offline (Linux Mint)
+1. Verificar repo, rama `poc-xtream-real-v061`, HEAD y cambios locales antes de actualizar; no borrar archivos no versionados.
+2. `npm test` (incluye pruebas sintéticas JWT, cuota y seguridad).
+3. `npm run build`.
+4. `npx wrangler deploy --dry-run --config wrangler.poc.jsonc`.
+5. Revisar binding `env.POC_QUOTA`, migración SQLite y `env.ASSETS`; no se publica nada.
 
-El dry-run no publica nada. No usar npm run deploy: podría desplegar la PWA antigua con otro destino.
+## Preparación Cloudflare (no ejecutar sin aprobación de despliegue)
+1. Preparar únicamente el Worker de laboratorio. No usar `npm run deploy` ni cambios en el Worker previo. Primer despliegue **sin secretos, sin acceso Xtream y con API apagada**: la aplicación debe bloquear incluso los assets hasta configurar Access. Confirmar destino antes del comando `npx wrangler deploy --config wrangler.poc.jsonc`.
+2. En Workers & Pages, seleccionar SOLO `iptv-xtream-v061-poc`. Configurar Access para el Worker/hostname y en Zero Trust ajustar política Allow al único correo autorizado (no Everyone, bypass ni service tokens). Confirmar que URLs preview están deshabilitadas. Obtener el hostname exacto y el team name y AUD de esa aplicación.
+3. Configurar exclusivamente estos valores en el Worker de laboratorio mediante secretos (no escribir en Git ni chat; la creación de secretos puede generar y desplegar versiones, por tanto requiere aprobación):
+   - `POC_HOSTNAME`: hostname real sin esquema (formato iptv-xtream-v061-poc.<subdominio>.workers.dev).
+   - `POC_ACCESS_TEAM`: team name, sin dominio/scheme.
+   - `POC_ACCESS_AUD`: audience tag exacto de la aplicación.
+   - `POC_ACCESS_EMAIL`: correo del único usuario permitido.
+   - `POC_ENABLED`: NO, o ausente.
+4. Antes de configurar credenciales o activar: verificar con navegador privado **sin iniciar sesión** que el acceso resulta bloqueado/redirige a Access, con sesión del usuario que carga la etiqueta v0.6.1-poc.2 y que la API está apagada sin enviar credenciales. Si el JWT no llega a través del router Static Assets, la aplicación queda bloqueada; resolver antes de continuar. No desactivar verificación para evitarlo.
+5. Conservar evidencia agregada del coste/uso del plan Free; comprobar que no se ha cambiado el Worker previo.
 
-## Secretos del Worker POC (nunca Git ni chat)
-XTREAM_ORIGIN: URL base HTTP del proveedor, sin ruta ni usuario o contraseña. Ejemplo: http://host-oficial:puerto
-POC_ACCESS_KEY: clave aleatoria de 32 o más caracteres, distinta de las credenciales Xtream. Generar en terminal local con python3 -c 'import secrets; print(secrets.token_urlsafe(32))'. No compartir la clave.
-POC_ENABLED: introducir YES para activar y NO para suspender.
+## Activación real (requiere autorización separada; no ejecutar ahora)
+Únicamente tras superar los controles reales anteriores, confirmar riesgo HTTP y autorización del proveedor. Configurar `XTREAM_ORIGIN` (URL base HTTP oficial sin ruta ni usuario/contraseña) y `POC_ACCESS_KEY` (aleatoria 32+ caracteres, distinta a Xtream). Usar secretos del Worker POC mediante `npx wrangler secret put <NOMBRE> --config wrangler.poc.jsonc` e introducir valores en el prompt local; nunca compartirlos. No usar npm run deploy. Mantener `POC_ENABLED=NO` durante la preparación. Acordar instante UTC de inicio `POC_STARTED_AT` de formato 2026-12-31T12:00:00.000Z (ejemplo ficticio), no futuro, y finalmente habilitar `POC_ENABLED=YES` en la versión específica. El tiempo de preparación reduce la ventana disponible; no cambiar el inicio tras la primera reserva. Si finaliza/cuota agotada, no renovar automáticamente.
+Desde Chrome Android autenticado por Access, abrir Xtream REAL, introducir credenciales y clave POC. Probar categorías, contenidos y fichas sin reproducción. Evitar navegación repetitiva; 429 indica que se ha alcanzado la cuota o tasa. Si Access caduca, recargar y autenticar de nuevo. No compartir contraseña ni contenido privado.
 
-Desde terminal autorizada, ejecutar por separado:
-npx wrangler secret put XTREAM_ORIGIN --config wrangler.poc.jsonc
-npx wrangler secret put POC_ACCESS_KEY --config wrangler.poc.jsonc
-npx wrangler secret put POC_ENABLED --config wrangler.poc.jsonc
+## Apagado y evidencia
+Al terminar o ante fallo, cambiar `POC_ENABLED` a NO en el Worker POC (o deshabilitar su hostname), verificar que la API rechaza peticiones, no introducir nuevas credenciales. La ventana y cuota son defensas adicionales, no sustituyen apagar. No borrar Worker/DO sin autorización; eliminarlo destruiría estado. No cambiar main, develop ni el Worker de la PWA existente.
 
-ATENCIÓN: el comando de creación de secretos puede crear el Worker de laboratorio. Comprueba el nombre y la configuración antes de introducir credenciales; los secretos se gestionan solo en ese Worker.
-
-Después de revisar permisos, límites de consumo, riesgo HTTP y la autorización del proveedor:
-npx wrangler deploy --config wrangler.poc.jsonc
-
-El Worker se podrá alcanzar por una URL HTTPS independiente que indicará Wrangler. Abrirla desde Chrome Android, entrar en Xtream REAL, introducir credenciales Xtream y clave POC. El host está fijado como secreto del Worker: no se pide en Android. Elegir TV/VOD/Series, cargar categorías y elementos y ver fichas. Para guardar en Android, introducir frase y pulsar Guardar cifrado; luego Desbloquear. Borrar credenciales quita el almacenamiento local de esta POC.
-
-## Limitaciones importantes
-El control es una clave privada POC compartida, no identificación personal de Cloudflare Access. Mantener la clave secreta y robusta. No hay rate limiting global compartido entre instancias; evitar exposición prolongada y no utilizar como servicio público. No hay vídeos, URLs de streaming, proxy HLS/TS, cache ni transcodificación. El catálogo grande puede exceder 16 MiB y devolver error genérico; la POC no garantiza listas ilimitadas. Sin comprobar conectividad Cloudflare->proveedor, ni CORS del proveedor desde el navegador (la API es mismo origen).
-
-## Apagado
-Cambiar el secreto POC_ENABLED por NO para impedir peticiones. Eliminar el Worker de laboratorio desde Cloudflare Dashboard para detener la POC. La PWA antigua sigue intacta.
-
-Estado: código preparado, pendiente de validación local y conexión real de Cloudflare; sin credenciales enviadas desde esta conversación.
+Estado: v0.6.1-poc.2 implementada y validación automatizada offline; pendiente build/dry-run local y comprobación real del runtime de Cloudflare, Access, DO y proveedor. No se ha desplegado ni se han configurado secretos.

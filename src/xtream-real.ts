@@ -33,10 +33,12 @@ export async function decryptLocal(saved:string,passphrase:string):Promise<Login
 async function api(op:string,kind:Kind,categoryId?:string,id?:string):Promise<any>{
  if(!session)throw new Error('Debes conectarte')
  const response=await fetch('/api/xtream',{
-  method:'POST',credentials:'omit',cache:'no-store',headers:{'content-type':'application/json'},
+  method:'POST',credentials:'same-origin',redirect:'error',cache:'no-store',headers:{'content-type':'application/json'},
   body:JSON.stringify({op,kind,categoryId,id,...session})
  })
+ if(!response.headers.get('content-type')?.includes('application/json'))throw new Error('Sesión de Cloudflare Access no disponible; recarga la página')
  const result=await response.json()
+ if(response.status===429)throw new Error('Límite de consultas de la POC alcanzado; espera o termina la prueba')
  if(!response.ok)throw new Error(result.error||'Error de conexión')
  return result.data
 }
