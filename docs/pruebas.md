@@ -130,3 +130,6 @@ Código aislado con dependencia de `ctx.access` simulada en tests, destino fijo 
 
 ## D3.3-B.1 v0.6.4 — laboratorio Access sin red
 Se añaden 9 pruebas de identidad simulada y un Worker sin upstream con configuración separada. Validación en Linux Mint y despliegue real **pendientes**. Consultar `docs/d3-3-b1-access-aislado.md`.
+
+## D3.3-H v0.6.5 — Diagnóstico HTTP Linux
+Script Python y 8 pruebas con simulación de red; pendiente ejecutar pruebas y consulta local en Linux Mint. No implica conectividad CORS/PWA/Cloudflare. Guía: `docs/d3-3-h-http-directo-linux.md`.

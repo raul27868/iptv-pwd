@@ -114,3 +114,6 @@ Código aislado en `scripts/d3-3-b/worker.mjs` con protección por identidad Acc
 
 ## D3.3-B.1 v0.6.4 — comprobación de Access aislada
 Worker de laboratorio en `scripts/d3-3-b1/`, separado de la PWA y sin tráfico saliente. Rechaza identidades no autorizadas y no se desplegará antes de configurar Access. [Procedimiento](docs/d3-3-b1-access-aislado.md).
+
+## D3.3-H v0.6.5 — Prueba HTTP directa Linux Mint
+Diagnóstico opcional `scripts/probe_xtream_http_local.py`, sin Cloudflare: primero anónimo y opcionalmente autenticación y categorías reales por `--authenticated`. Solicita credenciales ocultas en terminal; jamás las almacena ni imprime. Las llamadas HTTP siguen exponiendo credenciales en tránsito. [Guía](docs/d3-3-h-http-directo-linux.md). PWA sin conexión al proveedor.

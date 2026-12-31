@@ -69,3 +69,5 @@ Evaluar la viabilidad de una aplicación web progresiva IPTV antes de decidir ab
 - D3.3-B v0.6.3: prototipo *no desplegable todavía* en `scripts/d3-3-b/worker.mjs`. No apuntar la configuración Wrangler de PWA a este código; no conectar Xtream real sin destino aprobado, Access Worker-level y control de un solo uso verificado. Solo tests con fetch simulado.
 
 - D3.3-B.1 v0.6.4: worker aislado de comprobación Access en `scripts/d3-3-b1`, sin `fetch`, sin origen Xtream y con rutas externas deshabilitadas. Nunca desplegarlo con `wrangler deploy` sin aprobación explícita, comprobación previa de Access y revisión de rutas/preview. No cambiar `wrangler.jsonc` de PWA.
+
+- D3.3-H v0.6.5: prueba `scripts/probe_xtream_http_local.py` SOLO en Linux Mint, nunca en Cloudflare. Usuario introduce host y, opcionalmente con `--authenticated`, credenciales mediante getpass en su propio terminal. No registrar ni compartir credenciales, URL autenticada, capturas de red ni respuestas reales. HTTP permanece sin cifrar. No confundir con prueba de CORS ni con autorización a despliegue de pasarela.
