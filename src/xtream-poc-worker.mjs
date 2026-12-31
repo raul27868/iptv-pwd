@@ -55,6 +55,12 @@ async function reserve(env){
   return error(503,"quota_unavailable");
 }
 function scrub(op,kind,value){
+  if(op==="login"){
+    const info=value?.user_info;
+    if(!info||typeof info!=="object"||Array.isArray(info)||![0,1,"0","1"].includes(info.auth))throw Error("schema");
+    // Match the existing Linux Mint diagnostic; do not return user_info or server_info.
+    return {authenticated:info.auth===1||info.auth==="1"};
+  }
   if(op==="categories"){
     if(!Array.isArray(value))throw Error("schema");
     return value.slice(0,5000).map(v=>({id:ident(v?.category_id),name:text(v?.category_name)||"Sin nombre",kind})).filter(v=>v.id);
@@ -134,14 +140,17 @@ export function createApi(fetcher=fetch,verify=verifyAccess){
     for(let i=0;i<x.length;i++)mismatch|=x[i]^y[i];
     if(mismatch!==0)return error(401,"unauthorized");
     const kind=body.kind,op=body.op;
-    if(typeof op!=="string"||typeof kind!=="string"||!Object.hasOwn(OPS,op)||!Object.hasOwn(OPS[op],kind))return error(400,"invalid_action");
+    if(op==="login"){
+      if(kind!==undefined||body.id!==undefined||body.categoryId!==undefined)return error(400,"invalid_parameters");
+    }else if(typeof op!=="string"||typeof kind!=="string"||!Object.hasOwn(OPS,op)||!Object.hasOwn(OPS[op],kind))return error(400,"invalid_action");
     if(typeof body.username!=="string"||typeof body.password!=="string"||!body.username||!body.password||body.username.length>128||body.password.length>128)return error(400,"invalid_credentials");
     if(op==="items"&&!ident(body.categoryId))return error(400,"invalid_category");
     if(op==="details"&&!ident(body.id))return error(400,"invalid_id");
     if(op==="epg"&&!ident(body.id))return error(400,"invalid_id");
     const base=safeOrigin(env.XTREAM_ORIGIN);
     if(!base)return error(503,"server_not_configured");
-    const params=new URLSearchParams({username:body.username,password:body.password,action:OPS[op][kind]});
+    const params=new URLSearchParams({username:body.username,password:body.password});
+    if(op!=="login")params.set("action",OPS[op][kind]);
     if(op==="items")params.set("category_id",body.categoryId);
     if(op==="details")params.set(kind==="series"?"series_id":"vod_id",body.id);
     if(op==="epg")params.set("stream_id",body.id);
@@ -156,9 +165,10 @@ export function createApi(fetcher=fetch,verify=verifyAccess){
     try{
       const response=await fetcher(target,{method:"GET",redirect:"manual",signal:controller.signal,headers:{accept:"application/json"},cf:{cacheTtl:0}});
       if(response.status>=300&&response.status<400){try{await response.body?.cancel()}catch{};return error(502,"provider_redirect")}
-      if(!response.ok){try{await response.body?.cancel()}catch{};return error(502,"provider_http_error")}
+      if(!response.ok){try{await response.body?.cancel()}catch{};return op==="login"&&response.status===401?error(401,"provider_auth_failed"):error(502,"provider_http_error")}
       const data=await readLimited(response);
       const clean=scrub(op,kind,data);
+      if(op==="login"&&!clean.authenticated)return error(401,"provider_auth_failed");
       const payload=JSON.stringify({data:clean,source:"real"});
       if(payload.length>LIMIT)return error(502,"result_too_large");
       return new Response(payload,{status:200,headers});

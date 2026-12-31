@@ -125,3 +125,8 @@ Corrección del estrechamiento de nulabilidad del nodo DOM de la agenda: se guar
 ## POC v0.6.1-poc.2 — controles preventivos
 - Pruebas automáticas Node offline: regresión catálogo/eventos, bóveda, bloqueo de origen/host/Access, JWT RS256 firmado con claves sintéticas, autorización sin fetch, reserva previa, límites de cuota y ventana; Durable Object con storage simulado.
 - Validación del runtime real SQLite/Access y publicación: pendiente; ningún secreto, proveedor ni despliegue utilizado. Ejecutar `npm test`, `npm run build`, `npx wrangler deploy --dry-run --config wrangler.poc.jsonc` desde el checkout real antes de autorizar siquiera un despliegue apagado.
+
+## POC v0.6.1-poc.3 — autenticación explícita y catálogo
+- 49/49 pruebas Node offline aprobadas: 43 regresión previa + 6 nuevas (login sin action, auth aceptada/rechazada, respuesta inválida, controles de cuota, secuencia cliente login → categorías → items y no sesión si login falla).
+- v0.6.1-poc.2 desplegada apagada; usuario confirmó bloqueo de acceso inicial y autenticación de Cloudflare Access. No confirma todavía JWT interno, cuota real ni conexión HTTP del proveedor.
+- v0.6.1-poc.3 pendiente de build/dry-run Linux Mint, despliegue autorizado y prueba manual real. No reproducir vídeo ni consultas autenticadas sin autorización separada.

@@ -111,3 +111,6 @@ Rama independiente poc-xtream-real-v061: añade pestaña de catálogo real con W
 
 ### Revisión v0.6.1-poc.2 — controles preventivos
 Cloudflare Access (JWT RS256 validado también en Worker), hostname exclusivo, sin previews, API apagada por defecto, cuota global persistente (10 admisiones/60 s, 100 totales, ventana 30 min). Durable Object SQLite separado compatible con Workers Free; limita consultas al proveedor, no todas las invocaciones de la cuenta. No se ha desplegado; primero validar offline y pedir aprobación de despliegue apagado; activación autenticada HTTP necesita autorización adicional. Ver [guía operativa POC](docs/poc-xtream-real-v061.md).
+
+### Revisión v0.6.1-poc.3 — conexión Xtream explícita
+La acción Conectar verifica primero la autenticación contra `player_api.php` sin acción, con el mismo criterio de la prueba HTTP Linux Mint v0.6.5 (auth=1). El Worker solo devuelve el resultado de autenticación; únicamente después se consultan categorías, contenidos y fichas. Sin nueva infraestructura; mismas barreras Access, cuota, ventana e interruptor. POC aún sin validación real de conexión desde Cloudflare; sin reproducción ni proxy de vídeo.

@@ -207,3 +207,68 @@ test('POC JWT: RS256, emisor, audiencia, correo, tiempo, tipo, firma y claves HT
  assert.equal((await api(withJwt(parts.join('.')),env)).status,403)
  assert.equal(calls,1);assert.equal(keyFetches,1)
 })
+
+test('POC conexión: login explícito sin action, confirma auth=1 y no devuelve secretos',async()=>{
+ const api=createApi(async(target,options)=>{
+  const u=new URL(target)
+  assert.equal(u.pathname,'/player_api.php');assert.equal(u.searchParams.has('action'),false)
+  assert.equal(u.searchParams.get('username'),login.username);assert.equal(u.searchParams.get('password'),login.password)
+  assert.equal(options.redirect,'manual')
+  return Response.json({user_info:{auth:'1',username:login.username,password:login.password,status:'Active'},server_info:{url:'private'}})
+ })
+ const r=await api(request({op:'login',...login}),env)
+ assert.equal(r.status,200);assert.deepEqual(await r.json(),{data:{authenticated:true},source:'real'})
+})
+test('POC conexión: auth=0 o HTTP 401 no pasan como éxito',async()=>{
+ for(const fixture of [()=>Response.json({user_info:{auth:0,password:login.password}}),()=>new Response(null,{status:401})]){
+  const api=createApi(async()=>fixture())
+  const r=await api(request({op:'login',...login}),env)
+  assert.equal(r.status,401);assert.deepEqual(await r.json(),{error:'provider_auth_failed'})
+ }
+})
+test('POC conexión: respuesta login inválida no confirma autenticación',async()=>{
+ for(const payload of [{},{user_info:{auth:true}},{user_info:{auth:'unknown'}}]){
+  const api=createApi(async()=>Response.json(payload))
+  assert.equal((await api(request({op:'login',...login}),env)).status,502)
+ }
+})
+test('POC conexión: login sigue protegido por cuota, configuración y parámetros',async()=>{
+ let count=0;const api=createApi(async()=>{count++;return Response.json({user_info:{auth:1}})})
+ for(const [extra,status] of [[{kind:'tv'},400],[{id:'100'},400],[{categoryId:'226'},400],[{action:'get_live_streams'},400],[{accessKey:'incorrect'},401]]){
+  assert.equal((await api(request({op:'login',...login,...extra}),env)).status,status)
+ }
+ for(const [config,status] of [[{POC_ENABLED:'NO'},503],[{XTREAM_ORIGIN:undefined},503],[{POC_QUOTA:mockQuota(429)},429]]){
+  assert.equal((await api(request({op:'login',...login}),{...env,...config})).status,status)
+ }
+ assert.equal(count,0)
+})
+test('POC conexión cliente: login confirmado antes de categorías y elementos',async()=>{
+ const {connectXtream}=await import('../src/xtream-real.ts')
+ const calls=[]
+ const upstream=createApi(async target=>{
+  const action=new URL(target).searchParams.get('action')
+  calls.push(action)
+  if(action===null)return Response.json({user_info:{auth:1}})
+  if(action==='get_live_categories')return Response.json([{category_id:'226',category_name:'Deportes'}])
+  if(action==='get_live_streams')return Response.json([{stream_id:'991',category_id:'226',name:'Canal test'}])
+  throw Error('unexpected')
+ })
+ const fetcher=async(path,options)=>{
+  assert.equal(path,'/api/xtream');assert.equal(options.credentials,'same-origin');assert.equal(options.redirect,'error')
+  return upstream(request(JSON.parse(options.body)),env)
+ }
+ const client=await connectXtream(login,fetcher)
+ const categories=await client.request('categories','tv')
+ assert.equal(categories[0].id,'226')
+ const content=await client.request('items','tv',categories[0].id)
+ assert.equal(content[0].id,'991')
+ assert.deepEqual(calls,[null,'get_live_categories','get_live_streams'])
+})
+test('POC conexión cliente: no crea sesión ni pide catálogo si rechazo o respuesta falsa',async()=>{
+ const {connectXtream}=await import('../src/xtream-real.ts')
+ for(const response of [()=>Response.json({error:'provider_auth_failed'},{status:401}),()=>Response.json({data:{authenticated:false}}),()=>Response.json({data:{authenticated:'true'}})]){
+  const calls=[]
+  await assert.rejects(connectXtream(login,async(path,options)=>{calls.push(JSON.parse(options.body).op);return response()}))
+  assert.deepEqual(calls,['login'])
+ }
+})
