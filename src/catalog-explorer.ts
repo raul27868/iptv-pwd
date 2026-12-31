@@ -1,3 +1,4 @@
+import { mountEventAgenda } from './event-agenda'
 // D1: interfaz táctil con datos sintéticos, sin solicitudes de red ni secretos.
 type Kind = 'tv' | 'vod' | 'series' | 'events'
 type Category = { id: string; kind: Kind; name: string }
@@ -51,7 +52,7 @@ export function mountCatalogExplorer(root: HTMLElement): void {
     const groups = categories.filter(c => c.kind === kind)
     const category = groups.find(c => c.id === categoryId) ?? groups[0]
     categoryId = category.id
-    const all = entries.filter(e => e.categoryId === categoryId)
+    const all = kind==='events' ? [] : entries.filter(e => e.categoryId === categoryId)
     const filtered = all.filter(e => (e.title+' '+e.subtitle).toLocaleLowerCase('es').includes(query.toLocaleLowerCase('es')))
     const item = all.find(e => e.id === selected)
     host.innerHTML = `
@@ -64,14 +65,14 @@ export function mountCatalogExplorer(root: HTMLElement): void {
       <select id="catalog-category" class="catalog-select">
         ${groups.map(c => `<option value="${esc(c.id)}" ${c.id === categoryId?'selected':''}>${esc(c.name)}</option>`).join('')}
       </select>
-      <label class="catalog-label" for="catalog-search">Buscar en esta categoría</label>
-      <input id="catalog-search" class="catalog-search" type="search" autocomplete="off" placeholder="Buscar por nombre…" value="${esc(query)}"/>
-      <p class="catalog-count">${filtered.length} elementos · ${esc(category.name)}</p>
-      <div class="catalog-items" id="catalog-items">
+      ${kind==='events' ? '' : '<label class="catalog-label" for="catalog-search">Buscar en esta categoría</label>'}
+      ${kind==='events' ? '' : `<input id="catalog-search" class="catalog-search" type="search" autocomplete="off" placeholder="Buscar por nombre…" value="${esc(query)}"/>`}
+      ${kind==='events' ? '' : `<p class="catalog-count">${filtered.length} elementos · ${esc(category.name)}</p>`}
+      ${kind==='events' ? '' : `<div class="catalog-items" id="catalog-items">
        ${filtered.length ? filtered.map(e => `<button type="button" data-item="${esc(e.id)}" class="catalog-item ${e.id===selected?'chosen':''}" aria-pressed="${e.id===selected}">
          <span class="catalog-item-text"><strong>${esc(e.title)}</strong><small>${esc(e.subtitle)}</small></span><span class="catalog-chevron" aria-hidden="true">›</span>
        </button>`).join('') : '<p class="catalog-empty">No hay coincidencias en esta categoría.</p>'}
-      </div>
+      </div>`}
       ${item && item.categoryId === categoryId ? `
         <section class="catalog-detail" aria-label="Detalle de la selección">
           <h3>${esc(item.title)}</h3><p>${esc(item.detail)}</p>
@@ -82,8 +83,10 @@ export function mountCatalogExplorer(root: HTMLElement): void {
             <div class="catalog-episodes">${(item.seasons.find(s=>s.number===season)??item.seasons[0]).episodes.map((e,i)=>`<button type="button" data-episode="${i}">Episodio ${i+1} · ${esc(e)}</button>`).join('')}</div>` : ''}
           <p class="privacy-note">La reproducción real queda deshabilitada hasta resolver el acceso Xtream y las URL de medios.</p>
         </section>` : ''}
+      ${kind==='events' ? '<div id="event-agenda"></div>' : ''}
       <p id="catalog-message" class="catalog-message" role="status" aria-live="polite"></p>
     `
+    if (kind==='events') mountEventAgenda(root,categoryId)
     host.querySelectorAll<HTMLButtonElement>('[data-kind]').forEach(button => button.addEventListener('click', () => {
       kind = button.dataset.kind as Kind
       categoryId = categories.find(c=>c.kind===kind)?.id ?? categoryId

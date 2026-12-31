@@ -5,7 +5,7 @@ import { createHlsPlayer } from './hls-player'
 import { diagnoseXtream, type DiagnosticResult } from './xtream'
 import './style.css'
 
-const APP_VERSION = 'v0.4.1'
+const APP_VERSION = 'v0.5.0'
 
 type Tab = 'catalog' | 'xtream' | 'video' | 'cast'
 const tabs: { id: Tab; text: string }[] = [
@@ -90,12 +90,12 @@ function render(tab: Tab) {
     <main class="shell">
       <header class="top">
         <div class="brand-mark" aria-hidden="true">▶</div>
-        <div class="brand-text"><p class="eyebrow">IPTV Android · D1</p><h1>IPTV Web <span>Laboratorio</span></h1></div>
+        <div class="brand-text"><p class="eyebrow">IPTV Android · D2</p><h1>IPTV Web <span>Laboratorio</span></h1></div>
         <span class="version">${APP_VERSION}</span>
       </header>
       <div class="intro">
         <h2>¿Es viable IPTV desde una PWA?</h2>
-        <p>D1: exploración táctil de catálogo con datos ficticios. Las pruebas Xtream, HLS, MPEG-TS y Google Cast siguen disponibles; la conexión al proveedor HTTP real está pendiente.</p>
+        <p>D2: parrilla multideporte con conversión de horarios y agrupación de emisiones de demostración. Las pruebas Xtream, HLS, MPEG-TS y Google Cast siguen disponibles; la conexión al proveedor HTTP real está pendiente.</p>
       </div>
       <nav class="tabs" aria-label="Áreas de diagnóstico" role="tablist">
         ${tabs.map(item => `<button type="button" class="tab ${item.id === tab ? 'active' : ''}" id="tab-${item.id}" role="tab" aria-selected="${item.id === tab}" aria-controls="test-panel" data-tab="${item.id}">${item.text}</button>`).join('')}

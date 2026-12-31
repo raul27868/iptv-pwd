@@ -82,3 +82,11 @@ Fuente: DataBrighten muestra CC0 de 10 s H.264/AAC, URL HTTPS pública sin manif
 
 ### Revisión v0.4.1
 Se corrige el tipo nullable de la posición del cursor del campo de búsqueda. Etiqueta visible actual: `v0.4.1`.
+
+## D2 v0.5.0 — agenda con datos sintéticos, pendiente de validación
+1. Verificar versión v0.5.0. Explorar → Eventos → 226: debe haber evento fechado agrupando dos señales + dos variantes compactas; evento adicional con «Hora de emisión probable». Cambiar a 330: hockey, fútbol con español, golf, dardos y deporte sin identificar, sin mezclar categoría 226.
+2. Cambiar Día, País, Competición, Deporte y usar búsqueda. Verificar que la agenda queda sin resultados cuando no hay coincidencias.
+3. En 330 comprobar que el horario EST 18:30 se convierte a Madrid 00:30 **del día siguiente** en diciembre.
+4. Cambiar zona de visualización; debe cambiar fecha/hora de presentación, conservando la identidad de la señal. Orígenes configurables son hipótesis para los otros formatos, no afectan EST explícito.
+5. Abrir detalle y señales: «Calidad no indicada» cuando falta calidad. Pulsar señal no debe abrir stream real.
+6. Ejecutar \`npm run typecheck\` y \`npm run build\` en Cloudflare; después confirmar navegación Android. Paridad de pruebas automatizadas Python/TS será ampliada antes de catálogo real.

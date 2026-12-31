@@ -88,3 +88,8 @@ Documentos oficiales de esta etapa: [Cierre y evidencia de POC](docs/cierre-poc.
 
 ## D1 — Explorador táctil Xtream v0.4.0 (datos ficticios)
 Nueva pestaña **Explorar** como inicio de la PWA. Navegación independiente TV, Películas, Series y Eventos; selector de categorías, búsqueda inmediata, fichas, temporadas/episodios y alternativas de emisión de demostración. Las categorías de eventos 226 y 330 siguen separadas. La navegación muestra ejemplos sintéticos, **no** consulta Xtream, no carga URLs privadas ni inicia reproducción real; las pestañas de diagnóstico Xtream, Vídeo y Chromecast se mantienen disponibles. Próxima fase D2: normalizador de eventos en TypeScript, paridad con los algoritmos Linux. Ver `docs/pruebas.md`.
+
+## D2 — Parrilla de eventos (v0.5.0)
+Port inicial de las reglas \`events_normalizer.py\`, \`events_espn.py\`, \`events_schedule.py\`, \`events_merge.py\` y \`event_grid.py\` de \`raul27868/IPTV\` a TypeScript. La pestaña Explorar → Eventos muestra una agenda real calculada a partir de **datos sintéticos**. Incluye nombres con fecha completa, formato compacto y ESPN EST/EDT; conversión IANA por \`Intl\`; agrupación de señales, cruce conservador entre formatos de la misma categoría, confianza de fechas, filtros de día, país, competición, deporte y búsqueda, con alternativas no reproducibles. 226 y 330 no se fusionan.
+
+**Límites:** paridad parcial inicial: no implementa similitud difusa SequenceMatcher de Python, ni la advertencia automática de fecha muy anterior a \`added\` en la versión inicial; no interpreta horarios DST ambiguos; no conecta Xtream ni aplica EPG. Comparar y reforzar con tests de paridad antes de utilizar catálogos reales.
