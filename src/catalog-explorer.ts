@@ -107,7 +107,7 @@ export function mountCatalogExplorer(root: HTMLElement): void {
         list.innerHTML=currentItems.map(e=>`<button type="button" data-item="${esc(e.id)}" class="catalog-item ${e.id===selected?'chosen':''}"><span class="catalog-item-text"><strong>${esc(e.title)}</strong><small>${esc(e.subtitle)}</small></span><span class="catalog-chevron" aria-hidden="true">›</span></button>`).join('') || '<p class="catalog-empty">No hay coincidencias en esta categoría.</p>'
         list.querySelectorAll<HTMLButtonElement>('[data-item]').forEach(b=>b.addEventListener('click',()=>{selected=b.dataset.item??'';paint()}))
       }
-      field.setSelectionRange(position,position)
+      field.setSelectionRange(position ?? query.length, position ?? query.length)
     })
     host.querySelectorAll<HTMLButtonElement>('[data-item]').forEach(button=>button.addEventListener('click',()=>{selected=button.dataset.item??'';season=1;paint()}))
     host.querySelector<HTMLSelectElement>('#catalog-season')?.addEventListener('change',event=>{season=Number((event.target as HTMLSelectElement).value);paint()})

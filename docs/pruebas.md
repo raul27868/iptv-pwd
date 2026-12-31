@@ -79,3 +79,6 @@ Fuente: DataBrighten muestra CC0 de 10 s H.264/AAC, URL HTTPS pública sin manif
 5. En TV y Películas seleccionar elementos y verificar ficha. Tocar señales demo: no se abre URL privada ni se inicia vídeo.
 6. Volver a Xtream, Vídeo y Chromecast; comprobar que no se han perdido las pruebas de laboratorio. No introducir contraseñas en D1.
 7. Repetir navegación en Linux Mint. Cloudflare confirma build; la prueba en dispositivos corresponde al usuario.
+
+### Revisión v0.4.1
+Se corrige el tipo nullable de la posición del cursor del campo de búsqueda. Etiqueta visible actual: `v0.4.1`.
