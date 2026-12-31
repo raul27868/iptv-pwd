@@ -2,7 +2,7 @@
 
 Laboratorio web mínimo para decidir si una **PWA** puede sustituir a la APK Android en las funciones críticas: acceso a Xtream, reproducción HLS/MPEG-TS y Google Cast.
 
-**Estado:** Hito 0 — interfaz de diagnóstico, sin conexión ni reproducción real. Ninguna prueba Xtream, vídeo o Cast está validada.
+**Estado:** Hito 1 — interfaz Xtream con prueba directa desde el navegador, pendiente de validación contra servidor real. HLS, MPEG-TS y Cast no implementados.
 
 ## Alcance del experimento
 1. Probar acceso a la API Xtream *desde el navegador publicado en HTTPS*, registrando errores de CORS, HTTP/HTTPS, autenticación y red.
@@ -59,3 +59,8 @@ Repositorio **público**. No añadir credenciales, tokens, URLs privadas con usu
 - `main`: rama original, sin alterar durante la POC.
 - `develop`: trabajo experimental y despliegue provisional.
 - Integrar en `main` solo tras validación y autorización explícita.
+
+## Hito 1 — diagnóstico Xtream
+Introducir URL base HTTPS, usuario y contraseña en la pestaña Xtream y pulsar «Probar conexión». La aplicación consulta `player_api.php` para `user_info.auth` y después `action=get_live_categories`. Solo muestra resultado resumido y número de categorías; no enumera canales ni guarda credenciales. Si la PWA HTTPS recibe una URL HTTP, no envía ninguna solicitud y comunica riesgo de contenido mixto.
+
+**Limitación importante:** errores CORS, DNS, TLS o desconexión pueden resultar indistinguibles para JavaScript (`TypeError`); la clasificación definitiva exige inspeccionar la consola del navegador o contrastar desde terminal sin compartir credenciales. El proveedor puede registrar la URL de Xtream con credenciales. No compartir pestaña Network ni capturas sensibles.

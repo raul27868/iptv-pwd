@@ -5,7 +5,7 @@ Evaluar la viabilidad de una aplicación web progresiva IPTV antes de decidir ab
 
 ## Límites
 - Trabajar únicamente en `develop` o ramas derivadas. **Nunca modificar ni fusionar `main` sin confirmación.**
-- Hito 0 solo estructura y interfaz de laboratorio: NO afirmar conectividad Xtream, HLS, MPEG-TS o Chromecast real.
+- Hito 0 completado a nivel de repositorio y HTTPS móvil. Hito 1: prueba Xtream implementada, NO validada frente a servidor real. NO afirmar éxito Xtream, HLS, MPEG-TS o Cast sin evidencia.
 - Implementar incrementalmente y verificar por separado: Xtream (CORS/HTTPS), HLS, TS directo, Cast.
 - No introducir backend o Worker API, proxy de vídeo, transcodificación, retransmisión, M3U importación, DRM bypass o almacenamiento persistente sin autorización.
 - No construir un producto final antes de validar los experimentos.
@@ -21,7 +21,7 @@ Evaluar la viabilidad de una aplicación web progresiva IPTV antes de decidir ab
 
 ## Seguridad
 - Repositorio público: nunca subir credenciales Xtream, tokens Cast, URLs autenticadas, listas privadas ni capturas sensibles.
-- No incluir credenciales en el código, variables VITE_*, informes de error, consola o URL del navegador.
+- No incluir credenciales en el código, variables VITE_*, informes de error, consola ni URL de navegación. La API Xtream requiere querystrings con credenciales en solicitudes fetch; no guardar ni registrar esas URLs, y avisar de su exposición potencial en la capa de red.
 - Si una API Xtream usa querystrings con credenciales, evaluar riesgos y evitar imprimir la URL.
 - No usar un proxy abierto ni eludir controles de acceso o CORS sin analizar implicaciones.
 - Cloudflare aloja solo los assets web; no retransmitir IPTV por Cloudflare.

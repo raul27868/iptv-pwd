@@ -1,3 +1,4 @@
+import { diagnoseXtream, type DiagnosticResult } from './xtream'
 import './style.css'
 
 type Tab = 'xtream' | 'video' | 'cast'
@@ -14,18 +15,21 @@ const sections: Record<Tab, string> = {
   xtream: `
     <div class="section-heading">
       <h2>Acceso Xtream</h2>
-      <span class="status">Sin probar</span>
+      <span class="status">Diagnóstico disponible</span>
     </div>
-    <p>Comprobaremos autenticación, categorías y bloqueos de CORS o contenido mixto desde una página HTTPS.</p>
-    <div class="placeholder">
-      <div class="placeholder-label">Servidor / usuario / contraseña</div>
-      <p>Formulario pendiente del Hito 1. No introduzcas credenciales todavía.</p>
-    </div>
-    <div class="checks">
-      <div><span>Conectividad API</span><strong>Sin probar</strong></div>
-      <div><span>CORS</span><strong>Sin probar</strong></div>
-      <div><span>Contenido mixto</span><strong>Sin probar</strong></div>
-      <div><span>Autenticación</span><strong>Sin probar</strong></div>
+    <p>Prueba real desde este navegador: autenticación y categorías de TV, sin intermediarios. CORS y fallos de red pueden producir errores indistinguibles.</p>
+    <form id="xtream-form" class="xtream-form" autocomplete="off">
+      <label for="server">Servidor Xtream (URL base, sin credenciales)</label>
+      <input id="server" type="url" required placeholder="https://servidor.ejemplo:puerto" spellcheck="false" autocapitalize="off" autocomplete="off"/>
+      <label for="user">Usuario</label>
+      <input id="user" type="text" required autocomplete="off" autocapitalize="off" spellcheck="false"/>
+      <label for="password">Contraseña</label>
+      <input id="password" type="password" required autocomplete="off"/>
+      <div class="form-actions"><button type="submit" class="primary" id="run-test">Probar conexión</button><button type="button" class="secondary" id="clear-test">Borrar datos</button></div>
+    </form>
+    <p class="privacy-note">Las credenciales permanecen en esta pestaña y no se guardan en Cloudflare, GitHub ni almacenamiento local. Xtream utiliza parámetros en la URL de sus solicitudes: podrían ser visibles en herramientas de red y en registros del proveedor. Haz pruebas solo con un servidor autorizado. No compartas capturas de la pestaña Red.</p>
+    <div id="xtream-result" class="test-result" role="status" aria-live="polite">
+      <div class="checks"><div><span>Conectividad, CORS y autenticación</span><strong>Sin probar</strong></div><div><span>Categorías</span><strong>Sin probar</strong></div></div>
     </div>
   `,
   video: `
@@ -94,6 +98,64 @@ function render(tab: Tab) {
       </section>
       <footer>No se solicitan ni almacenan credenciales. GitHub público · Cloudflare sirve exclusivamente la interfaz.</footer>
     </main>`
+  if (tab === 'xtream') {
+    const form = app.querySelector<HTMLFormElement>('#xtream-form')
+    const output = app.querySelector<HTMLDivElement>('#xtream-result')
+    const clear = app.querySelector<HTMLButtonElement>('#clear-test')
+    const btn = app.querySelector<HTMLButtonElement>('#run-test')
+    const server = app.querySelector<HTMLInputElement>('#server')
+    const user = app.querySelector<HTMLInputElement>('#user')
+    const password = app.querySelector<HTMLInputElement>('#password')
+    let busy = false
+    const renderResult = (result: DiagnosticResult) => {
+      if (!output) return
+      output.replaceChildren()
+      const heading = document.createElement('p')
+      heading.className = 'result-summary'
+      heading.textContent = result.summary
+      output.append(heading)
+      const table = document.createElement('div')
+      table.className = 'checks'
+      for (const item of result.items) {
+        const line = document.createElement('div')
+        const label = document.createElement('span')
+        const value = document.createElement('strong')
+        value.className = 'result-' + item.status
+        label.textContent = item.label
+        value.textContent = item.value
+        line.append(label, value)
+        table.append(line)
+      }
+      output.append(table)
+      if (result.elapsedMs !== undefined) {
+        const footer = document.createElement('p')
+        footer.className = 'elapsed'
+        footer.textContent = 'Duración: ' + result.elapsedMs + ' ms. No copies URLs ni credenciales del inspector de red.'
+        output.append(footer)
+      }
+    }
+    form?.addEventListener('submit', async event => {
+      event.preventDefault()
+      if (busy || !server || !user || !password || !output || !btn) return
+      busy = true
+      btn.disabled = true
+      btn.textContent = 'Comprobando…'
+      output.textContent = 'Consultando el servidor desde este navegador…'
+      try {
+        const result = await diagnoseXtream(server.value, user.value, password.value)
+        renderResult(result)
+      } finally {
+        busy = false
+        btn.disabled = false
+        btn.textContent = 'Probar conexión'
+      }
+    })
+    clear?.addEventListener('click', () => {
+      form?.reset()
+      if (output) output.textContent = 'Sin probar.'
+      server?.focus()
+    })
+  }
   app.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach(button => {
     button.addEventListener('click', () => render(button.dataset.tab as Tab))
     button.addEventListener('keydown', (event) => {
