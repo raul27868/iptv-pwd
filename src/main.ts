@@ -1,7 +1,9 @@
-import { createTsPlayer, TS_TEST_URL } from './ts-player'
+import { createTsPlayer } from './ts-player'
 import { createHlsPlayer } from './hls-player'
 import { diagnoseXtream, type DiagnosticResult } from './xtream'
 import './style.css'
+
+const APP_VERSION = 'v0.2.1'
 
 type Tab = 'xtream' | 'video' | 'cast'
 const tabs: { id: Tab; text: string }[] = [
@@ -39,17 +41,17 @@ const sections: Record<Tab, string> = {
       <h2>Pruebas de reproducción</h2>
       <span class="status">HLS y TS disponibles</span>
     </div>
-    <p>Dos experimentos independientes. HLS sigue funcionando con su fuente habitual; MPEG-TS usa un archivo .ts directo HTTPS de 10 segundos, sin manifiesto .m3u8.</p>
+    <p>Dos experimentos independientes. HLS sigue funcionando con su fuente habitual; MPEG-TS reproduce directamente un segmento .ts HTTPS de referencia, sin utilizar hls.js para ese vídeo.</p>
     <h3 class="video-subtitle">A. HLS HTTPS · Hito 2 validado</h3>
     <div class="video-wrapper"><video id="hls-video" controls playsinline preload="none" aria-label="Vídeo de referencia HLS"></video></div>
     <div class="form-actions"><button class="primary" type="button" id="hls-start">Cargar HLS</button><button class="secondary" type="button" id="hls-stop">Detener HLS</button></div>
     <div id="hls-diagnostic" class="test-result" role="status" aria-live="polite"><p class="result-summary">Sin probar en esta sesión.</p></div>
     <h3 class="video-subtitle">B. MPEG-TS directo · Hito 2B</h3>
-    <p>Fuente de referencia CC0 (H.264 + AAC), ${TS_TEST_URL.replace('https://', '')}. Si la carga falla, revisaremos primero CORS y red, después formato y códec.</p>
+    <p>Para evitar CORS de un tercero desconocido, la PWA descubre un segmento .ts público en la misma fuente Mux que ya funciona con HLS. mpegts.js recibe únicamente la URL del .ts, no un manifiesto .m3u8.</p>
     <div class="video-wrapper"><video id="ts-video" controls playsinline preload="none" aria-label="Vídeo de referencia MPEG-TS directo"></video></div>
     <div class="form-actions"><button class="primary" type="button" id="ts-start">Cargar MPEG-TS</button><button class="secondary" type="button" id="ts-stop">Detener TS</button></div>
     <div id="ts-diagnostic" class="test-result" role="status" aria-live="polite"><p class="result-summary">Sin probar.</p></div>
-    <p class="privacy-note">La prueba TS es un archivo finito de 10 segundos, no una emisión IPTV en directo. Demuestra descodificación/remultiplexación de TS de referencia, no compatibilidad con tu servidor Xtream HTTP. No incluye credenciales.</p>
+    <p class="privacy-note">La prueba TS utiliza un segmento finito (duración variable), no una emisión IPTV en directo. La playlist solo sirve para localizar el segmento .ts; su reproducción es directa mediante mpegts.js. No valida tu servidor Xtream HTTP. No incluye credenciales.</p>
   `,
   cast: `
     <div class="section-heading">
@@ -83,7 +85,7 @@ function render(tab: Tab) {
       <header class="top">
         <div class="brand-mark" aria-hidden="true">▶</div>
         <div class="brand-text"><p class="eyebrow">Prueba de viabilidad · Hito 2B</p><h1>IPTV Web <span>Laboratorio</span></h1></div>
-        <span class="version">v0.1.0</span>
+        <span class="version">${APP_VERSION}</span>
       </header>
       <div class="intro">
         <h2>¿Es viable IPTV desde una PWA?</h2>

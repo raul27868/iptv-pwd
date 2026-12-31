@@ -46,3 +46,9 @@ Fuente: DataBrighten muestra CC0 de 10 s H.264/AAC, URL HTTPS pública sin manif
 | --- | --- | --- | --- | --- |
 | Chrome Linux Mint | Pendiente | Pendiente | Pendiente | Pendiente |
 | Chrome POCO X3 NFC | Pendiente | Pendiente | Pendiente | Pendiente |
+
+## Hito 2B revisión v0.2.1 (tras error NetworkError Exception)
+- La referencia externa DataBrighten produjo NetworkError/Exception, sin evidencia suficiente para diferenciar CORS de otra falla de red.
+- Para aislar la fuente, se usa un segmento .ts de Mux, descubierto al consultar la playlist de referencia que ya funcionaba en HLS. La reproducción de ese segmento utiliza **mpegts.js directamente**, no hls.js ni su playlist.
+- En Linux Mint y Android: verificar versión visible `v0.2.1`, pulsar «Cargar MPEG-TS» y luego Play. Registrar reproducción con imagen y sonido. El segmento puede durar unos segundos. Un fallo en la búsqueda de segmento o NetworkError sigue siendo inconcluso sobre el códec.
+- La verificación de una emisión IPTV MPEG-TS continua sigue pendiente.

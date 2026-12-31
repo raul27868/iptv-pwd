@@ -72,3 +72,6 @@ La pestaña Vídeo utiliza hls.js y el HLS de prueba público de Mux, exclusivam
 
 ## Hito 2B — MPEG-TS directo
 La pestaña Vídeo mantiene HLS y añade `mpegts.js` para cargar un archivo **MPEG-TS directo** (no playlist HLS) de 10 s con vídeo H.264 y audio AAC. Muestra pública CC0 de DataBrighten: https://databrighten.com/sample-files/ts/. El archivo se solicita directamente desde el navegador, sin pasar por Cloudflare; por tanto, un fallo CORS del host de referencia no demuestra incompatibilidad del códec. No se han probado flujos Xtream HTTP ni directos en vivo. Ver `docs/pruebas.md`.
+
+### Revisión v0.2.1
+Se añade una versión visible única por cambio y se cambia la fuente MPEG-TS: tras `NetworkError · Exception` del fichero externo, ahora se descubre un segmento .ts dentro del HLS público de Mux ya validado. La playlist solo se usa como índice del fichero de referencia; la reproducción del .ts se realiza directamente con `mpegts.js`. Los fragmentos pueden durar pocos segundos y esto no prueba emisión IPTV continua.
