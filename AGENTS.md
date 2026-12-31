@@ -43,3 +43,9 @@ Evaluar la viabilidad de una aplicación web progresiva IPTV antes de decidir ab
 - **Versionado visible obligatorio**: en TODO commit de cambios de aplicación, incrementar `APP_VERSION` mostrado en `<span class="version">` de `src/main.ts` y sincronizar `package.json` para que cada despliegue pueda identificarse visualmente. No reutilizar versiones.
 
 - Hito 3: Google Cast Web Sender con receptor predeterminado y solo HLS público HTTPS, sin proxy ni credenciales. Confirmar manualmente imagen/sonido en el televisor; respuesta loadMedia no lo demuestra. Mantener versión visible única por cambio.
+
+## Cierre POC y adaptación Android (31/12/2026)
+- La POC de reproducción HLS HTTPS, segmento MPEG-TS HTTPS y Cast en Android fue validada manualmente por el usuario. No inferir Xtream real, streaming TS continuo o Cast del proveedor.
+- Fuentes de requisitos: `docs/cierre-poc.md`, `docs/diseno-xtream-android.md`, aplicación Linux `raul27868/IPTV` en `master`.
+- Mantener las categorías deportivas 226 y 330 independientes. En la parrilla conservar Hora, Encuentro, Competición, Señales y Observaciones, incluida «Hora de emisión probable» para inferencias.
+- No ejecutar consultas autenticadas HTTP desde una pasarela, ni incorporar proxy de vídeo, sin decisión explícita sobre seguridad y arquitectura.

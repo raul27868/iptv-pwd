@@ -1,6 +1,6 @@
 # Registro de pruebas — IPTV PWA
 
-No se han realizado todavía pruebas desde un ordenador o teléfono reales en esta versión. Completar solo tras ejecutar cada comprobación.
+Este documento combina los planes históricos de pruebas con los resultados comunicados posteriormente. **Para el estado actual ver [cierre-poc.md](cierre-poc.md)**; las tablas antiguas «Pendiente» son registros originales, no el estado vigente.
 
 ## Hito 0
 | Prueba | Resultado | Evidencia no sensible |
@@ -63,3 +63,10 @@ Fuente: DataBrighten muestra CC0 de 10 s H.264/AAC, URL HTTPS pública sin manif
 4. Seleccionar receptor; comprobar «Receptor conectado». Pulsar «Enviar HLS a la TV»; confirmar visualmente imagen, sonido y respuesta a la selección.
 5. Pulsar «Desconectar»; comprobar que termina la sesión. Repetir desde el segundo dispositivo.
 6. No introducir credenciales Xtream. Un resultado «HLS aceptado por el receptor» solo confirma aceptación de la solicitud; no reproducción real de audio/vídeo.
+
+## Resumen actualizado 31/12/2026 — POC multimedia cerrada
+- HLS público HTTPS: usuario confirmó reproducción en Android y Linux Mint.
+- MPEG-TS: primera fuente falló por NetworkError; revisión v0.2.1 con segmento TS de Mux: usuario confirmó funcionamiento («Ahora sí»), sin especificar dispositivos individualmente.
+- Cast: versión v0.3.0; usuario confirmó funcionamiento desde Android. Linux Mint mostró «SDK Cast no disponible»; no es requisito.
+- Xtream: proveedor HTTP:80 accesible con 401 sin credenciales; no disponible HTTPS en puertos 80/443 probados; integración real pendiente.
+- Cierre documentado en [cierre-poc.md](cierre-poc.md). Diseño del siguiente ciclo en [diseno-xtream-android.md](diseno-xtream-android.md).

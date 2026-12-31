@@ -2,7 +2,7 @@
 
 Laboratorio web mínimo para decidir si una **PWA** puede sustituir a la APK Android en las funciones críticas: acceso a Xtream, reproducción HLS/MPEG-TS y Google Cast.
 
-**Estado:** Hito 2 — prueba HLS pública HTTPS incorporada (validación manual pendiente). Xtream HTTP no accesible directamente desde la PWA HTTPS; MPEG-TS directo y Cast aún no implementados.
+**Estado al 31/12/2026:** POC multimedia completada en Android: HLS HTTPS, segmento MPEG-TS HTTPS y Google Cast confirmados por el usuario. Acceso Xtream HTTP real aún no resuelto. Documentación consolidada en [cierre POC](docs/cierre-poc.md) y [diseño Xtream Android](docs/diseno-xtream-android.md).
 
 ## Alcance del experimento
 1. Probar acceso a la API Xtream *desde el navegador publicado en HTTPS*, registrando errores de CORS, HTTP/HTTPS, autenticación y red.
@@ -32,7 +32,7 @@ npm run build
 npm run dev
 ```
 
-Abrir la URL de localhost que indique Vite (normalmente http://localhost:5173). No introducir contraseñas: todavía no hay formulario real Xtream.
+Abrir la URL de localhost que indique Vite (normalmente http://localhost:5173). Ya existe formulario de diagnóstico Xtream; no introducir credenciales del proveedor HTTP en la PWA HTTPS hasta decidir la arquitectura de acceso.
 
 ## Despliegue de prueba en Cloudflare
 La configuración `wrangler.jsonc` sirve únicamente los archivos compilados `dist/`; **no existe Worker de API ni proxy de streaming**.
@@ -50,7 +50,7 @@ Alternativa mediante CLI, autenticándose voluntariamente desde el propio equipo
 4. Verificar que la consola no emite errores propios de la aplicación.
 5. Confirmar que no hay solicitudes a proveedores IPTV ni credenciales almacenadas.
 
-La PWA instalable, Xtream, reproductores y Cast se incorporarán en hitos posteriores y solo se marcarán como validados tras pruebas reales. Informe de resultados en `docs/pruebas.md`.
+La instalación como PWA y el acceso Xtream real siguen pendientes; HLS HTTPS, un segmento MPEG-TS HTTPS y Cast desde Android ya se probaron. Ver `docs/pruebas.md` y `docs/cierre-poc.md`.
 
 ## Seguridad
 Repositorio **público**. No añadir credenciales, tokens, URLs privadas con usuario/contraseña, capturas que los contengan ni archivos `.env`. No registrar credenciales en logs ni consultas. Evitar pasarlas como querystring donde puedan quedar en historial. Usar únicamente contenidos y servidores autorizados.
@@ -80,3 +80,8 @@ Se añade una versión visible única por cambio y se cambia la fuente MPEG-TS: 
 La pestaña Chromecast carga bajo demanda el SDK oficial Google Cast Web Sender y presenta el lanzador nativo. Usa el **Default Media Receiver** sin registrar una aplicación propia; con un receptor seleccionado, «Enviar HLS a la TV» carga el mismo HLS HTTPS público de Mux validado en Hito 2. «Desconectar» finaliza la sesión. La aceptación de la solicitud por el SDK **no equivale** a comprobar imagen y sonido, que deben verificarse físicamente. El receptor descarga directamente el contenido, sin retransmisión del navegador. La prueba no utiliza Xtream HTTP ni credenciales.
 
 La prueba exige Chrome compatible con Cast, origen HTTPS y un dispositivo Cast accesible en la red. No confundir la posibilidad de reproducir MPEG-TS en el navegador con que el Default Media Receiver admita TS directo. Fuentes: https://developers.google.com/cast/docs/web_sender/integrate y https://developers.google.com/cast/docs/web_sender.
+
+## Cierre POC y siguiente etapa — v0.3.1
+La POC multimedia ha sido validada por el usuario en Android; Cast desde Linux Mint se excluye por no ser necesario. La app Linux en `raul27868/IPTV` es la referencia funcional para catálogo Xtream (TV, VOD, series), EPG y parrilla, preservando la separación de las categorías deportivas 226 y 330. La PWA sigue sin acceso directo al proveedor HTTP y no se implementará una pasarela sin decidir antes seguridad y arquitectura.
+
+Documentos oficiales de esta etapa: [Cierre y evidencia de POC](docs/cierre-poc.md) y [Diseño de integración Xtream en Android](docs/diseno-xtream-android.md).
