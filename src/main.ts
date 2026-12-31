@@ -1,5 +1,5 @@
 import { createTsPlayer, TS_TEST_URL } from './ts-player'
-import { createHlsPlayer, HLS_TEST_URL } from './hls-player'
+import { createHlsPlayer } from './hls-player'
 import { diagnoseXtream, type DiagnosticResult } from './xtream'
 import './style.css'
 
