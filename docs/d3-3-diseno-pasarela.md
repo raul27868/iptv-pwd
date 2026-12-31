@@ -132,3 +132,6 @@ Eventos 226 y 330 se solicitarían como categorías distintas de TV y se procesa
 
 ## Estado de D3.3-A
 El mock exclusivamente local se describe en [d3-3-a-mock-local.md](d3-3-a-mock-local.md). No incorpora proveedor ni backend Cloudflare. Su existencia **no autoriza D3.3-B**.
+
+## D3.3-B — evaluación de conectividad anónima
+Se añade [d3-3-b-evaluacion-conectividad.md](d3-3-b-evaluacion-conectividad.md): hipótesis, controles, protocolo anónimo sin reintentos, casos de aceptación, riesgos y autorización requerida. **Solo documentación; no Worker ni peticiones al proveedor**.
