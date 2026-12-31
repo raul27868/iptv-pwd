@@ -75,3 +75,6 @@ El usuario obtuvo `endpoint_reachable=false`, `error_category=tls_error` para el
 
 ## D3.2 — contrato y simulador (v0.6.0)
 `src/catalog-adapter.ts` normaliza categorías, canales, películas, series y episodios a partir de respuestas `player_api.php` de demostración en `src/catalog-fixtures.ts`. Solo se conservan campos permitidos, nunca URL de vídeo ni contraseñas. `src/catalog-explorer.ts` consume resultados normalizados y mantiene eventos 226 y 330 separados. No hay acceso real al proveedor, pasarela ni reproducción Xtream. La decisión D3.3 sigue pendiente.
+
+## D3.3 — diseño exclusivamente documental (31/12/2026)
+La comparación de alternativas, el diseño propuesto de API restringida, matriz de riesgos, secretos, autenticación, aceptación y puertas de autorización se documentan en [d3-3-diseno-pasarela.md](d3-3-diseno-pasarela.md). **No existe un backend implementado o desplegado** ni se han introducido credenciales. Preferencia provisional por Cloudflare Workers para un prototipo monousuario, sujeta a verificación técnica y aceptación expresa del tramo HTTP inseguro.
