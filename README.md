@@ -69,3 +69,6 @@ Introducir URL base HTTPS, usuario y contraseña en la pestaña Xtream y pulsar 
 La pestaña Vídeo utiliza hls.js y el HLS de prueba público de Mux, exclusivamente HTTPS. Pulsar «Cargar HLS» y después Play en el control del vídeo. Comprobar imagen y sonido en ordenador y POCO; «Detener y liberar» destruye la instancia.
 
 **Importante:** una reproducción correcta no demuestra compatibilidad del servidor Xtream del usuario. La app Linux reproduce correctamente los flujos HTTP de ese proveedor; la PWA publicada con HTTPS está sometida a restricciones de contenido mixto y del navegador. La prueba HLS no usa el servidor privado ni sus credenciales. El HLS puede contener segmentos MPEG-TS; esto no equivale a probar un flujo MPEG-TS directo. Cloudflare solo aloja recursos estáticos, no actúa como proxy.
+
+## Hito 2B — MPEG-TS directo
+La pestaña Vídeo mantiene HLS y añade `mpegts.js` para cargar un archivo **MPEG-TS directo** (no playlist HLS) de 10 s con vídeo H.264 y audio AAC. Muestra pública CC0 de DataBrighten: https://databrighten.com/sample-files/ts/. El archivo se solicita directamente desde el navegador, sin pasar por Cloudflare; por tanto, un fallo CORS del host de referencia no demuestra incompatibilidad del códec. No se han probado flujos Xtream HTTP ni directos en vivo. Ver `docs/pruebas.md`.

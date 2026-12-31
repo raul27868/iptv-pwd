@@ -37,3 +37,5 @@ Evaluar la viabilidad de una aplicación web progresiva IPTV antes de decidir ab
 - Detener y destruir el reproductor al cambiar de pestaña; no dejar flujos en segundo plano.
 - Los eventos `playing` son indicadores técnicos, pero la verificación de imagen y sonido es manual.
 - Reconocer que la app nativa Linux reproduce correctamente HTTP; el problema de la PWA es la política HTTPS del navegador, no la existencia del flujo.
+
+- Hito 2B: mantener HLS intacto; MPEG-TS utiliza solo muestra CC0 HTTPS. El fallo CORS/red del host de prueba es distinto de incompatibilidad MPEG-TS/códec. No integrar Xtream HTTP en el reproductor sin autorización.

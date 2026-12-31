@@ -38,3 +38,11 @@ No se han realizado todavía pruebas desde un ordenador o teléfono reales en es
 | Chrome POCO X3 NFC | Pendiente | Pendiente | Pendiente | Pendiente | Pendiente | Pendiente |
 
 Pasos: abrir Cloudflare HTTPS, pestaña Vídeo, pulsar «Cargar HLS» y después Play. Verificar que se ve vídeo y se oye audio (revisar volumen y silencio); pausar y reanudar; detener; comprobar otra vez. Si falla, copiar solo la categoría y detalle del error, no URL con secretos. La prueba HLS pública no valida el servidor Xtream HTTP del usuario. El reproductor se destruye al abandonar la pestaña.
+
+## Hito 2B — MPEG-TS directo (pendiente de validación)
+Fuente: DataBrighten muestra CC0 de 10 s H.264/AAC, URL HTTPS pública sin manifiesto HLS. Abrir la PWA HTTPS desde Chrome Linux Mint y Chrome POCO, pestaña Vídeo, pulsar «Cargar MPEG-TS» y luego Play. Confirmar imagen, sonido, pausa y fin, botón «Detener TS»; repetir tras recargar. Si aparece «Error mpegts.js», registrar categoría y mensaje, sin URLs privadas. Si el navegador no puede descargar por CORS o red, marcar **inconcluso sobre el códec**. Este archivo finito NO valida MPEG-TS en directo ni el servidor Xtream HTTP.
+
+| Navegador | Carga fichero | Imagen | Sonido | Estado |
+| --- | --- | --- | --- | --- |
+| Chrome Linux Mint | Pendiente | Pendiente | Pendiente | Pendiente |
+| Chrome POCO X3 NFC | Pendiente | Pendiente | Pendiente | Pendiente |
