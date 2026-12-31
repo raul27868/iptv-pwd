@@ -99,3 +99,6 @@ Se incorporan advertencias de fechas muy anteriores a `added`, anclaje de días 
 
 ### Revisión v0.5.4 — Cierre D2 y diseño D3
 El usuario confirmó Cloudflare `Ready` y **12/12 pruebas automáticas aprobadas** en Linux Mint para D2 v0.5.3. Se cierra la primera adaptación funcional de la parrilla; no se declara equivalencia total con Python. El diseño de integración del proveedor HTTP (D3) se documenta en [docs/d3-arquitectura-xtream.md](docs/d3-arquitectura-xtream.md). **No se ha desplegado ningún proxy ni se han utilizado credenciales reales.** La etiqueta visible de documentación pasa a `v0.5.4`.
+
+### D3.1 v0.5.5 — diagnóstico HTTPS anónimo
+Se añade [guía de verificación](docs/d3-1-verificacion-https.md) y `scripts/probe_xtream_https.py` para comprobar **solo un endpoint HTTPS oficial conocido**, sin usuario/contraseña ni enumeración de puertos. Ejecutar localmente tras conocer la dirección real facilitada por el proveedor. No se ha habilitado backend, pasarela ni acceso Xtream real.

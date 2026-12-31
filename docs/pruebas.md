@@ -107,3 +107,9 @@ Corrección del estrechamiento de nulabilidad del nodo DOM de la agenda: se guar
 - Linux Mint: `npm test` → **12 tests, 12 pass, 0 fail**, duración 315,7208 ms; registro compartido por el usuario.
 - D2: cierre de la primera adaptación funcional, sin atribuir paridad exhaustiva con Python ni acceso Xtream real.
 - Paso siguiente: arquitectura D3 documentada en [d3-arquitectura-xtream.md](d3-arquitectura-xtream.md), **sin usar credenciales reales ni implementar pasarela**.
+
+## D3.1 v0.5.5 — preparación de diagnóstico de HTTPS
+- Compilación Cloudflare de v0.5.4 confirmada por el usuario.
+- Añadidos `scripts/probe_xtream_https.py` y cuatro tests unitarios Python sin red en `tests/test_probe_xtream_https.py`; deben ejecutarse localmente.
+- **No** se ha probado aún el endpoint HTTPS oficial del proveedor ni autorizado acceso con credenciales.
+- Guía: [d3-1-verificacion-https.md](d3-1-verificacion-https.md).

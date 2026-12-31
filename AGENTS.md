@@ -58,3 +58,5 @@ Evaluar la viabilidad de una aplicación web progresiva IPTV antes de decidir ab
 
 - D2 v0.5.3 validado por el usuario en Cloudflare (build Ready) y en Linux Mint (`npm test`, 12/12). Primera adaptación cerrada, sin equivalencia Python completa.
 - D3: revisar `docs/d3-arquitectura-xtream.md`. No implementar ni desplegar una pasarela HTTP/HTTPS, ni conectar con credenciales reales, hasta autorización explícita y revisión de seguridad. D3.2 puede usar únicamente fixtures sintéticos.
+
+- D3.1 v0.5.5: `scripts/probe_xtream_https.py` realiza un GET **anónimo**, solo a un endpoint HTTPS explícito, sin mostrar el host ni seguir redirects. Nunca incorporar usuarios, passwords, URLs autenticadas, escaneo de puertos ni logs de cuerpos HTTP.

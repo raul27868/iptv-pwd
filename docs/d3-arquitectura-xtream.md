@@ -66,3 +66,6 @@ Esto es **un contrato propuesto, no endpoints ya disponibles**. El backend debe 
 ## 7. Puerta de salida de D3
 
 No dar D3 por completado hasta registrar: endpoint o pasarela aceptada, pruebas de seguridad y autenticación, categorías reales visibles en Android, respuesta ante fallos de red, ausencia de secretos en registros y una lista explícita de problemas pendientes para reproducción/cast. Mantener `main` intacta y versión visible distinta por despliegue.
+
+## D3.1 — herramienta sin secretos (v0.5.5)
+Se incorpora una comprobación anónima y limitada de un **endpoint HTTPS proporcionado por el proveedor**: `scripts/probe_xtream_https.py`. No enumera puertos, no prueba servidores automáticamente, no sigue redirecciones ni introduce credenciales. Uso, interpretación y limitaciones en [d3-1-verificacion-https.md](d3-1-verificacion-https.md). La existencia de HTTPS/CORS autenticado y los medios siguen pendientes de verificación.
