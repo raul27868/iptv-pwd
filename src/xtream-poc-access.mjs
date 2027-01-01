@@ -4,6 +4,7 @@ const utf8=new TextEncoder();
 const decoder=new TextDecoder("utf-8",{fatal:true});
 const CACHE_MS=5*60*1000;
 const JWKS_LIMIT=256*1024;
+const PIN_MS=2*60*60*1000;
 // Only enumerated failure stages reach the client, never raw exception text or JWTs.
 export class AccessVerificationError extends Error{
   constructor(code,status){
@@ -41,6 +42,20 @@ async function readKeys(response){
   if(!Array.isArray(parsed.keys)||!parsed.keys.length||parsed.keys.length>32)throw Error("keys");
   return parsed.keys;
 }
+// Optional operator-provided snapshot from the same verified HTTPS team endpoint.
+// Short-lived and fail-closed; never use keys supplied by a request or JWT.
+function pinnedKeys(value,issuer,now){
+  if(typeof value!=="string"||utf8.encode(value).byteLength>5120)throw new AccessVerificationError("access_keys_invalid");
+  let bundle;
+  try{bundle=JSON.parse(value)}catch{throw new AccessVerificationError("access_keys_invalid")}
+  if(!bundle||bundle.issuer!==issuer||!Number.isSafeInteger(bundle.fetched_at)||
+     !Array.isArray(bundle.keys)||!bundle.keys.length||bundle.keys.length>32||
+     !bundle.keys.every(k=>k&&typeof k.kid==="string"&&k.kid.length>0&&k.kid.length<=256&&k.kty==="RSA"&&
+       (!k.alg||k.alg==="RS256")&&(!k.use||k.use==="sig")&&typeof k.n==="string"&&typeof k.e==="string")||
+     new Set(bundle.keys.map(k=>k.kid)).size!==bundle.keys.length)throw new AccessVerificationError("access_keys_invalid");
+  if(bundle.fetched_at>now||now-bundle.fetched_at>=PIN_MS)throw new AccessVerificationError("access_keys_snapshot_expired");
+  return bundle;
+}
 export function createAccessVerifier(fetcher=runtimeFetch,clock=()=>Date.now()){
   let cache=null;
   async function keys(issuer){
@@ -75,7 +90,9 @@ export function createAccessVerifier(fetcher=runtimeFetch,clock=()=>Date.now()){
       !Number.isSafeInteger(claims.exp)||claims.exp<=now||!Number.isSafeInteger(claims.iat)||claims.iat>now||
       (claims.nbf!==undefined&&(!Number.isSafeInteger(claims.nbf)||claims.nbf>now))||
       typeof claims.email!=="string"||claims.email.toLowerCase()!==env.POC_ACCESS_EMAIL.toLowerCase())return false;
-    const candidates=(await keys(issuer)).filter(k=>k?.kid===header.kid&&k.kty==="RSA"&&(!k.alg||k.alg==="RS256")&&(!k.use||k.use==="sig"));
+    const snapshot=env.POC_ACCESS_JWKS===undefined?null:pinnedKeys(env.POC_ACCESS_JWKS,issuer,clock());
+    const available=snapshot?snapshot.keys:await keys(issuer);
+    const candidates=available.filter(k=>k?.kid===header.kid&&k.kty==="RSA"&&(!k.alg||k.alg==="RS256")&&(!k.use||k.use==="sig"));
     if(candidates.length!==1)return false;
     let key;
     try{
@@ -87,7 +104,8 @@ export function createAccessVerifier(fetcher=runtimeFetch,clock=()=>Date.now()){
     let valid;
     try{valid=await crypto.subtle.verify("RSASSA-PKCS1-v1_5",key,signature,utf8.encode(parts[0]+"."+parts[1]))}
     catch{throw new AccessVerificationError("access_signature_error")}
-    return valid&&claims.exp>Math.floor(clock()/1000);
+    return valid&&claims.exp>Math.floor(clock()/1000)&&
+      (!snapshot||(clock()>=snapshot.fetched_at&&clock()-snapshot.fetched_at<PIN_MS));
   };
 }
 export const verifyAccess=createAccessVerifier();

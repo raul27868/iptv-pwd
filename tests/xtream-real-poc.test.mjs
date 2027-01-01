@@ -294,3 +294,46 @@ test('POC Access: diagnóstico de claves sin datos sensibles y sin consultar Xtr
  }
  assert.equal(calls,0)
 })
+
+test('POC Access: snapshot HTTPS temporal valida firma sin fetch de claves; rechaza falsificación',async()=>{
+ const pair=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify'])
+ const publicKey=await crypto.subtle.exportKey('jwk',pair.publicKey)
+ const now=Math.floor(Date.now()/1000),issuer='https://fixture-team.cloudflareaccess.com'
+ let keyFetches=0,providerCalls=0
+ const verifier=createAccessVerifier(async()=>{keyFetches++;throw Error('offline')},()=>now*1000)
+ const snapshot={issuer,fetched_at:now*1000,keys:[{...publicKey,kid:'fixture-key'}]}
+ const configured={...env,POC_ACCESS_JWKS:JSON.stringify(snapshot)}
+ const b64=obj=>Buffer.from(JSON.stringify(obj)).toString('base64url')
+ const valid={iss:issuer,aud:[env.POC_ACCESS_AUD],email:env.POC_ACCESS_EMAIL,type:'app',iat:now-1,exp:now+60}
+ async function token(overrides={},header={}){
+  const first=b64({alg:'RS256',kid:'fixture-key',...header})+'.'+b64({...valid,...overrides})
+  return first+'.'+Buffer.from(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',pair.privateKey,new TextEncoder().encode(first))).toString('base64url')
+ }
+ const withJwt=t=>{const req=request(normalBody);req.headers.set('cf-access-jwt-assertion',t);return req}
+ const good=await token()
+ const api=createWorkerApi(async()=>{providerCalls++;return new Response('[]')},verifier)
+ assert.equal((await api(withJwt(good),configured)).status,200)
+ assert.equal((await api(withJwt(good),{...configured,POC_ENABLED:'NO'})).status,503)
+ for(const claims of [{iss:'https://evil.example'},{aud:['wrong']},{email:'other@example.org'},{exp:now},{type:'org'}]){
+  assert.equal((await api(withJwt(await token(claims)),configured)).status,403)
+ }
+ assert.equal((await api(withJwt(await token({},{kid:'unknown'})),configured)).status,403)
+ const parts=good.split('.');parts[2]=(parts[2][0]==='A'?'B':'A')+parts[2].slice(1)
+ assert.equal((await api(withJwt(parts.join('.')),configured)).status,403)
+ for(const [bundle,expected] of [
+  [{...snapshot,issuer:'https://wrong.cloudflareaccess.com'},'access_keys_invalid'],
+  [{...snapshot,keys:[]},'access_keys_invalid'],
+  [{...snapshot,keys:[snapshot.keys[0],snapshot.keys[0]]},'access_keys_invalid'],
+  [{...snapshot,fetched_at:now*1000+1},'access_keys_snapshot_expired'],
+  [{...snapshot,fetched_at:now*1000-7200000},'access_keys_snapshot_expired']
+ ]){
+  const response=await api(withJwt(good),{...configured,POC_ACCESS_JWKS:JSON.stringify(bundle)})
+  assert.equal(response.status,503);assert.deepEqual(await response.json(),{error:expected})
+ }
+ for(const invalid of ['', 'not json', 'x'.repeat(5121)]){
+  const response=await api(withJwt(good),{...configured,POC_ACCESS_JWKS:invalid})
+  assert.equal(response.status,503);assert.deepEqual(await response.json(),{error:'access_keys_invalid'})
+ }
+ assert.equal((await api(request(normalBody),configured)).status,403)
+ assert.equal(providerCalls,1);assert.equal(keyFetches,0)
+})

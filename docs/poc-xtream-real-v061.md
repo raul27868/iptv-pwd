@@ -1,6 +1,6 @@
 # POC Xtream real basada en v0.6.1
 
-Rama: poc-xtream-real-v061. Commit base: 5735b758. Versión visible: v0.6.1-poc.5.
+Rama: poc-xtream-real-v061. Commit base: 5735b758. Versión visible: v0.6.1-poc.6.
 
 ## Objetivo y límites
 Consultar exclusivamente metadatos de TV, películas, series y episodios mediante Chrome Android → HTTPS Worker aislado → HTTP proveedor autorizado. NO incluye reproducción Xtream, proxy multimedia, Cast del proveedor ni transcodificación. Las categorías 226 y 330 siguen independientes. La PWA anterior, main y develop se mantienen intactos.
@@ -33,7 +33,7 @@ Las contraseñas se cifran opcionalmente en Android con AES-GCM/PBKDF2 (frase de
    - `POC_ACCESS_AUD`: audience tag exacto de la aplicación.
    - `POC_ACCESS_EMAIL`: correo del único usuario permitido.
    - `POC_ENABLED`: NO, o ausente.
-4. Antes de configurar credenciales o activar: verificar con navegador privado **sin iniciar sesión** que el acceso resulta bloqueado/redirige a Access, con sesión del usuario que carga la etiqueta v0.6.1-poc.5 y que la API está apagada sin enviar credenciales. Si el JWT no llega a través del router Static Assets, la aplicación queda bloqueada; resolver antes de continuar. No desactivar verificación para evitarlo.
+4. Antes de configurar credenciales o activar: verificar con navegador privado **sin iniciar sesión** que el acceso resulta bloqueado/redirige a Access, con sesión del usuario que carga la etiqueta v0.6.1-poc.6 y que la API está apagada sin enviar credenciales. Si el JWT no llega a través del router Static Assets, la aplicación queda bloqueada; resolver antes de continuar. No desactivar verificación para evitarlo.
 5. Conservar evidencia agregada del coste/uso del plan Free; comprobar que no se ha cambiado el Worker previo.
 
 ## Activación real (requiere autorización separada; no ejecutar ahora)
@@ -48,3 +48,19 @@ Estado: v0.6.1-poc.2 fue desplegada apagada y se verificó la autenticación ext
 Revisión v0.6.1-poc.4: corrección TS18047 de referencia DOM no nula dentro de closures. Las 49 pruebas de poc.3 pasaron en Linux Mint; su build fue bloqueado por este error. Revalidar compilación de poc.4 antes de desplegar.
 
 Revisión v0.6.1-poc.5: poc.4 compiló y se desplegó con API apagada; los siete secretos de configuración se crearon. El usuario recibió access_unavailable tras autenticación Access; el endpoint de certificados responde HTTP 200 desde Linux, lo que no prueba acceso/validación desde Worker. Se distinguen fases fetch/HTTP/lectura/importación RSA/verificación, con errores enumerados sin datos privados, y se especifica metadata JWK RS256. 50/50 pruebas Node offline; faltan build/dry-run y validación real de Access. No activar Xtream hasta que la interfaz privada cargue correctamente.
+
+Revisión v0.6.1-poc.6: el usuario confirmó `access_keys_fetch_error`. Se añade una alternativa temporal a la descarga desde el Worker: `POC_ACCESS_JWKS` contiene exclusivamente las claves públicas RSA obtenidas mediante HTTPS desde el equipo Access configurado, con emisor y fecha de descarga; caduca a las 2 h. La firma JWT, kid, emisor, audiencia, correo y tiempos siguen validándose. Si el snapshot está presente y no es válido, está vencido o no contiene el kid, se rechaza el acceso; no se recurre a keys del cliente ni se deshabilita la verificación. Si no está presente, se conserva la descarga HTTPS original. Cloudflare recomienda renovar claves por rotación, por lo que este modo es excepcional y solo para la POC, no una solución permanente. No cambia la ventana/quota Xtream ni permite su activación.
+
+Tras autorizar el despliegue correctivo apagado:
+```bash
+git pull --ff-only origin poc-xtream-real-v061 &&
+npm test && npm run build &&
+npx wrangler deploy --config wrangler.poc.jsonc
+```
+Después, desde Linux, sustituir TEAM por el nombre del equipo ya configurado:
+```bash
+snapshot=$(python3 scripts/prepare_poc_access_keys.py TEAM) &&
+printf '%s\n' "$snapshot" | npx wrangler secret bulk --config wrangler.poc.jsonc
+unset snapshot
+```
+El script comprueba TLS, no sigue redirecciones, limita tamaño y selecciona únicamente los parámetros públicos RSA; actualiza solo `POC_ACCESS_JWKS` y `POC_ENABLED=NO`, sin guardar archivos ni credenciales. Volver a abrir la PWA; aún no iniciar Xtream. Si caduca, renovar solo mediante nueva descarga y autorización del operador, no prolongar la ventana Xtream. No publicar el contenido del secret.

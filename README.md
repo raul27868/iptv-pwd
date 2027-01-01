@@ -120,3 +120,6 @@ Corrección de referencia DOM no nula en funciones internas de Xtream REAL (TS18
 
 ### Revisión v0.6.1-poc.5 — diagnóstico Access
 Diagnóstico de fallo de claves públicas y verificación RSA por etapas (sin token, correo ni detalles privados), invocación explícita de fetch del runtime y metadata JWK RS256. La API permanece apagada durante la validación; ningún control se omite.
+
+### Revisión v0.6.1-poc.6 — claves públicas Access temporales
+Alternativa de laboratorio para el fallo de descarga desde el Worker: el operador obtiene las claves públicas del endpoint HTTPS oficial y configura un snapshot con validez máxima de 2 h. Permanece la validación completa de la firma y los claims del JWT, sin fallback inseguro ni cambios en la cuota. Consultar [la guía operativa](docs/poc-xtream-real-v061.md). API apagada hasta comprobar Access.

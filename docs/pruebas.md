@@ -130,3 +130,7 @@ Corrección del estrechamiento de nulabilidad del nodo DOM de la agenda: se guar
 - 49/49 pruebas Node offline aprobadas: 43 regresión previa + 6 nuevas (login sin action, auth aceptada/rechazada, respuesta inválida, controles de cuota, secuencia cliente login → categorías → items y no sesión si login falla).
 - v0.6.1-poc.2 desplegada apagada; usuario confirmó bloqueo de acceso inicial y autenticación de Cloudflare Access. No confirma todavía JWT interno, cuota real ni conexión HTTP del proveedor.
 - v0.6.1-poc.3 pendiente de build/dry-run Linux Mint, despliegue autorizado y prueba manual real. No reproducir vídeo ni consultas autenticadas sin autorización separada.
+
+## POC v0.6.1-poc.6 — snapshot de claves públicas
+- 51/51 pruebas Node offline; firma real de fixture RSA, rechazo de firma falsa, claims incorrectos, kid desconocido, ausencia de JWT, snapshot inválido/duplicado/caducado o futuro, cero fetch de claves y API apagada. Dos pruebas Python del preparador (sin llamadas de red).
+- Pendientes compilación/despliegue autorizado, descarga real desde Linux y comprobación de Access. No se ha consultado al proveedor Xtream.

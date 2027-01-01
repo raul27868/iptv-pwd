@@ -41,6 +41,7 @@ const apiErrors:Record<string,string>={
  access_keys_fetch_error:'El Worker no pudo descargar las claves públicas de Access.',
  access_keys_timeout:'El servicio de claves públicas de Access no respondió a tiempo.',
  access_keys_http_error:'El servicio de claves públicas de Access devolvió un error HTTP.',
+ access_keys_snapshot_expired:'Las claves públicas temporales de Access han caducado o su fecha no es válida.',
  access_keys_invalid:'La respuesta de claves públicas de Access no es válida.',
  access_key_import_error:'No se pudo importar la clave pública RSA de Access.',
  access_signature_error:'No se pudo ejecutar la verificación criptográfica de Access.',
