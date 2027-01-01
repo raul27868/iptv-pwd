@@ -272,3 +272,25 @@ test('POC conexión cliente: no crea sesión ni pide catálogo si rechazo o resp
   assert.deepEqual(calls,['login'])
  }
 })
+
+test('POC Access: diagnóstico de claves sin datos sensibles y sin consultar Xtream',async()=>{
+ const b64=obj=>Buffer.from(JSON.stringify(obj)).toString('base64url')
+ const now=Math.floor(Date.now()/1000)
+ const header={alg:'RS256',kid:'diagnostic-key'}
+ const claims={iss:'https://fixture-team.cloudflareaccess.com',aud:[env.POC_ACCESS_AUD],email:env.POC_ACCESS_EMAIL,type:'app',iat:now-1,exp:now+60}
+ // Unverified token solely to exercise failure stages before signature validation.
+ const token=b64(header)+'.'+b64(claims)+'.AA'
+ let calls=0
+ const failures=[
+  [async()=>{throw Error('private-fixture-message')},{error:'access_keys_fetch_error'}],
+  [async()=>new Response(null,{status:403}),{error:'access_keys_http_error',upstream_status:403}],
+  [async()=>new Response('not json'),{error:'access_keys_invalid'}],
+  [async()=>Response.json({keys:[{kid:'diagnostic-key',kty:'RSA',n:null,e:null}]}),{error:'access_key_import_error'}]
+ ]
+ for(const [getKeys,expected] of failures){
+  const api=createWorkerApi(async()=>{calls++;return new Response('[]')},createAccessVerifier(getKeys,()=>now*1000))
+  const req=request(normalBody);req.headers.set('cf-access-jwt-assertion',token)
+  const response=await api(req,env);assert.equal(response.status,503);assert.deepEqual(await response.json(),expected)
+ }
+ assert.equal(calls,0)
+})

@@ -4,6 +4,14 @@ const utf8=new TextEncoder();
 const decoder=new TextDecoder("utf-8",{fatal:true});
 const CACHE_MS=5*60*1000;
 const JWKS_LIMIT=256*1024;
+// Only enumerated failure stages reach the client, never raw exception text or JWTs.
+export class AccessVerificationError extends Error{
+  constructor(code,status){
+    super(code);this.code=code;
+    if(Number.isInteger(status)&&status>=100&&status<=599)this.upstreamStatus=status;
+  }
+}
+const runtimeFetch=(input,init)=>globalThis.fetch(input,init);
 function base64url(s){
   if(typeof s!=="string"||!s||!/^[A-Za-z0-9_-]+$/.test(s)||s.length%4===1)throw Error("encoding");
   return Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/").padEnd(Math.ceil(s.length/4)*4,"=")),c=>c.charCodeAt(0));
@@ -33,15 +41,21 @@ async function readKeys(response){
   if(!Array.isArray(parsed.keys)||!parsed.keys.length||parsed.keys.length>32)throw Error("keys");
   return parsed.keys;
 }
-export function createAccessVerifier(fetcher=fetch,clock=Date.now){
+export function createAccessVerifier(fetcher=runtimeFetch,clock=()=>Date.now()){
   let cache=null;
   async function keys(issuer){
     if(cache?.issuer===issuer&&clock()<cache.expires)return cache.keys;
     const controller=new AbortController();
     const timeout=setTimeout(()=>controller.abort(),5000);
     try{
-      const response=await fetcher(issuer+"/cdn-cgi/access/certs",{redirect:"error",signal:controller.signal,headers:{accept:"application/json"}});
-      const result=await readKeys(response);
+      let response;
+      try{response=await fetcher(issuer+"/cdn-cgi/access/certs",{redirect:"error",signal:controller.signal,headers:{accept:"application/json"}})}
+      catch{throw new AccessVerificationError(controller.signal.aborted?"access_keys_timeout":"access_keys_fetch_error")}
+      if(!response.ok)throw new AccessVerificationError("access_keys_http_error",response.status);
+      let result;
+      try{result=await readKeys(response)}
+      catch{throw new AccessVerificationError(controller.signal.aborted?"access_keys_timeout":"access_keys_invalid")}
+
       cache={issuer,expires:clock()+CACHE_MS,keys:result};
       return result;
     }finally{clearTimeout(timeout)}
@@ -63,8 +77,16 @@ export function createAccessVerifier(fetcher=fetch,clock=Date.now){
       typeof claims.email!=="string"||claims.email.toLowerCase()!==env.POC_ACCESS_EMAIL.toLowerCase())return false;
     const candidates=(await keys(issuer)).filter(k=>k?.kid===header.kid&&k.kty==="RSA"&&(!k.alg||k.alg==="RS256")&&(!k.use||k.use==="sig"));
     if(candidates.length!==1)return false;
-    const key=await crypto.subtle.importKey("jwk",{kty:"RSA",n:candidates[0].n,e:candidates[0].e},{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["verify"]);
-    const valid=await crypto.subtle.verify("RSASSA-PKCS1-v1_5",key,signature,utf8.encode(parts[0]+"."+parts[1]));
+    let key;
+    try{
+      // Supply explicit Web Crypto JWK metadata as well as RSA public parameters.
+      if(typeof candidates[0].n!=="string"||typeof candidates[0].e!=="string"||!base64url(candidates[0].n).length||!base64url(candidates[0].e).length)throw Error("key");
+      key=await crypto.subtle.importKey("jwk",{kty:"RSA",n:candidates[0].n,e:candidates[0].e,alg:"RS256",key_ops:["verify"],ext:false},{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["verify"]);
+      if(key.algorithm.modulusLength<2048)throw Error("key");
+    }catch{throw new AccessVerificationError("access_key_import_error")}
+    let valid;
+    try{valid=await crypto.subtle.verify("RSASSA-PKCS1-v1_5",key,signature,utf8.encode(parts[0]+"."+parts[1]))}
+    catch{throw new AccessVerificationError("access_signature_error")}
     return valid&&claims.exp>Math.floor(clock()/1000);
   };
 }

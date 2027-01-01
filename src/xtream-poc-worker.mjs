@@ -1,6 +1,6 @@
 // POC Xtream real: metadatos solamente, sin proxy multimedia ni almacenamiento de credenciales.
 // El endpoint HTTP Xtream está fijado en un secreto de Worker, nunca lo indica el cliente.
-import {accessConfigured,verifyAccess} from "./xtream-poc-access.mjs";
+import {AccessVerificationError,accessConfigured,verifyAccess} from "./xtream-poc-access.mjs";
 import {activeWindow} from "./xtream-poc-quota.mjs";
 export {PocQuota} from "./xtream-poc-quota.mjs";
 const LIMIT=16*1024*1024;
@@ -42,7 +42,10 @@ async function authorize(request,env,verify){
   if(u.protocol!=="https:"||u.host!==host)return error(403,"host_forbidden");
   try{
     if(!await verify(request,env))return error(403,"access_forbidden");
-  }catch{return error(503,"access_unavailable")}
+  }catch(e){
+    if(e instanceof AccessVerificationError)return answer(503,{error:e.code,...(e.upstreamStatus!==undefined?{upstream_status:e.upstreamStatus}:{})});
+    return error(503,"access_unavailable");
+  }
   return null;
 }
 async function reserve(env){
@@ -111,7 +114,7 @@ async function readLimited(response,limit=LIMIT){
   for(const p of parts){out.set(p,offset);offset+=p.length}
   return JSON.parse(new TextDecoder().decode(out));
 }
-export function createApi(fetcher=fetch,verify=verifyAccess){
+export function createApi(fetcher=(input,init)=>globalThis.fetch(input,init),verify=verifyAccess){
   return async function api(request,env={}){
     const u=new URL(request.url);
     if(u.pathname!=="/api/xtream")return error(404,"not_found");

@@ -117,3 +117,6 @@ La acción Conectar verifica primero la autenticación contra `player_api.php` s
 
 ### Revisión v0.6.1-poc.4 — compilación
 Corrección de referencia DOM no nula en funciones internas de Xtream REAL (TS18047). Sin cambio de flujo ni infraestructura; pendiente comprobar build/dry-run.
+
+### Revisión v0.6.1-poc.5 — diagnóstico Access
+Diagnóstico de fallo de claves públicas y verificación RSA por etapas (sin token, correo ni detalles privados), invocación explícita de fetch del runtime y metadata JWK RS256. La API permanece apagada durante la validación; ningún control se omite.

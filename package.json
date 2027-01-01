@@ -1,7 +1,7 @@
 {
   "name": "iptv-pwd",
   "private": true,
-  "version": "0.6.1-poc.4",
+  "version": "0.6.1-poc.5",
   "type": "module",
   "scripts": {
     "dev": "vite",
