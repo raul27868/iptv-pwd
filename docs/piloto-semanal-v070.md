@@ -1,6 +1,6 @@
 # IPTV Web v0.7.0 — piloto privado semanal
 
-Rama `poc-xtream-real-v061`. La conexión real de metadatos de v0.6.1-poc.6 fue confirmada por el usuario el 1/1/2027. Arquitectura v0.7.0 aprobada: catálogo real, parrilla deportiva y VLC Android. No significa que la reproducción, sesión semanal o instalación Android estén ya verificadas.
+Rama `poc-xtream-real-v061`. La conexión real de metadatos de v0.6.1-poc.6 fue confirmada por el usuario el 1/1/2027. Arquitectura v0.7.0 aprobada: catálogo real, parrilla deportiva y VLC Android. El operador confirmó compilación, dry-run, acceso a v0.7.0, reproducción real en VLC Android y Cast a TV desde VLC el 1/1/2027. Pendiente verificar por separado tipos de catálogo, parrillas, instalación, desbloqueo y disponibilidad durante los siete días.
 
 ## Qué cambia
 - Pantalla IPTV inicial, TV/Películas/Series, búsqueda en categoría completa con páginas de 100 elementos, fichas/episodios, botón Actualizar catálogo. Caché efímera en memoria de metadatos (2 min, máximo 8 consultas pequeñas (no se conservan resultados de más de 2.000 filas/episodios), se elimina al cerrar la sesión local).
@@ -41,7 +41,7 @@ unset snapshot
 No usar `POC_ENABLED=YES`, que pertenece a la campaña anterior. La fecha UTC se genera automáticamente en el equipo. Si hay una rotación durante la semana, con aprobación del operador se puede refrescar solo el snapshot mediante `--refresh-weekly` (mismo comando bulk, no cambia inicio ni interruptores).
 
 ## 4. Comprobaciones Android
-En Chrome autenticado, abrir la PWA; añadir acceso a pantalla de inicio, comprobar versión. Conectar con el mismo usuario, contraseña y clave POC; guardar cifrado con frase local. Cerrar y volver a abrir (no modo incógnito), desbloquear con frase local. Verificar TV y selecciona un canal autorizado; pulsar Reproducir en VLC, comprobar imagen/sonido y volver a la PWA. Repetir con una película, una serie/episodio y una señal de 226 o 330. No compartir capturas con credenciales, URL o catálogo privado. Verificar recuperación otro día y fin de ventana; cuentas de otras aplicaciones sin cambio. No declarar éxito de vídeo o siete días sin evidencia.
+En Chrome autenticado, abrir la PWA; añadir acceso a pantalla de inicio, comprobar versión. Conectar con el mismo usuario, contraseña y clave POC; guardar cifrado con frase local. Cerrar y volver a abrir (no modo incógnito), desbloquear con frase local. Verificar TV y selecciona un canal autorizado; pulsar Reproducir en VLC, comprobar imagen/sonido y volver a la PWA. Repetir con una película, una serie/episodio y una señal de 226 o 330. No compartir capturas con credenciales, URL o catálogo privado. Verificar recuperación otro día y fin de ventana; cuentas de otras aplicaciones sin cambio. No declarar éxito de todos los medios ni siete días sin evidencia. Para Cast, usar la función de emisión inalámbrica de VLC Android (móvil y receptor Google Cast en la misma red Wi-Fi), no la pestaña de laboratorio de la PWA. El operador ha confirmado que la reproducción y este Cast funcionan con contenido real; no repetir la prueba salvo regresión o contenido diferente.
 
 ## 5. Apagado
 Si falla o finaliza el piloto:
