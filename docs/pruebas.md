@@ -134,3 +134,8 @@ Corrección del estrechamiento de nulabilidad del nodo DOM de la agenda: se guar
 ## POC v0.6.1-poc.6 — snapshot de claves públicas
 - 51/51 pruebas Node offline; firma real de fixture RSA, rechazo de firma falsa, claims incorrectos, kid desconocido, ausencia de JWT, snapshot inválido/duplicado/caducado o futuro, cero fetch de claves y API apagada. Dos pruebas Python del preparador (sin llamadas de red).
 - Pendientes compilación/despliegue autorizado, descarga real desde Linux y comprobación de Access. No se ha consultado al proveedor Xtream.
+
+## POC v0.6.1-poc.6 — primera validación real (2027-01-01)
+- El operador confirmó que, tras configurar el snapshot de claves públicas y activar la ventana experimental autorizada, la interfaz cargó, la autenticación Xtream funcionó y se obtuvieron categorías reales del proveedor.
+- Evidencia manual comunicada por el operador, no auditoría independiente: no se registran credenciales, IDs de catálogo, nombres ni URLs de reproducción. No se dispone de recuentos por tipo, evidencia de fichas de películas/series, reproducción de vídeo ni Cast del proveedor.
+- El nuevo objetivo solicitado es una versión funcional Android con disponibilidad mínima de una semana; no prolongar la campaña de 30 min ni resetear su Durable Object. La activación siguiente, sus límites y el método de reproducción se deciden por separado.
