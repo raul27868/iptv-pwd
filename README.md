@@ -123,3 +123,7 @@ Diagnóstico de fallo de claves públicas y verificación RSA por etapas (sin to
 
 ### Revisión v0.6.1-poc.6 — claves públicas Access temporales
 Alternativa de laboratorio para el fallo de descarga desde el Worker: el operador obtiene las claves públicas del endpoint HTTPS oficial y configura un snapshot con validez máxima de 2 h. Permanece la validación completa de la firma y los claims del JWT, sin fallback inseguro ni cambios en la cuota. Consultar [la guía operativa](docs/poc-xtream-real-v061.md). API apagada hasta comprobar Access.
+
+### v0.7.0 — piloto funcional semanal Android
+El operador confirmó autenticación Xtream real y obtención de categorías en v0.6.1-poc.6. La nueva versión prepara TV/VOD/Series reales, fichas, episodios, parrillas 226/330 separadas y apertura por gesto en VLC Android. Se conserva la bóveda cifrada v1 y se solicita almacenamiento persistente local cuando el navegador lo permite. Manifiesto para acceso desde pantalla de inicio; sin caché offline de credenciales ni medios.
+Modo semanal separado de la prueba de 30 minutos, con 200 admisiones/día UTC, 1.400 totales, 10/60 s. API apagada hasta activación explícita. Sin streaming por Cloudflare. Véase [guía del piloto semanal](docs/piloto-semanal-v070.md). Reproducción, instalación y uso durante siete días pendientes de comprobación real en Android.

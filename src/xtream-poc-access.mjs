@@ -5,6 +5,7 @@ const decoder=new TextDecoder("utf-8",{fatal:true});
 const CACHE_MS=5*60*1000;
 const JWKS_LIMIT=256*1024;
 const PIN_MS=2*60*60*1000;
+const WEEK_PIN_MS=7*24*60*60*1000;
 // Only enumerated failure stages reach the client, never raw exception text or JWTs.
 export class AccessVerificationError extends Error{
   constructor(code,status){
@@ -44,7 +45,7 @@ async function readKeys(response){
 }
 // Optional operator-provided snapshot from the same verified HTTPS team endpoint.
 // Short-lived and fail-closed; never use keys supplied by a request or JWT.
-function pinnedKeys(value,issuer,now){
+function pinnedKeys(value,issuer,now,maxAge=PIN_MS){
   if(typeof value!=="string"||utf8.encode(value).byteLength>5120)throw new AccessVerificationError("access_keys_invalid");
   let bundle;
   try{bundle=JSON.parse(value)}catch{throw new AccessVerificationError("access_keys_invalid")}
@@ -53,7 +54,7 @@ function pinnedKeys(value,issuer,now){
      !bundle.keys.every(k=>k&&typeof k.kid==="string"&&k.kid.length>0&&k.kid.length<=256&&k.kty==="RSA"&&
        (!k.alg||k.alg==="RS256")&&(!k.use||k.use==="sig")&&typeof k.n==="string"&&typeof k.e==="string")||
      new Set(bundle.keys.map(k=>k.kid)).size!==bundle.keys.length)throw new AccessVerificationError("access_keys_invalid");
-  if(bundle.fetched_at>now||now-bundle.fetched_at>=PIN_MS)throw new AccessVerificationError("access_keys_snapshot_expired");
+  if(bundle.fetched_at>now||now-bundle.fetched_at>=maxAge)throw new AccessVerificationError("access_keys_snapshot_expired");
   return bundle;
 }
 export function createAccessVerifier(fetcher=runtimeFetch,clock=()=>Date.now()){
@@ -90,9 +91,18 @@ export function createAccessVerifier(fetcher=runtimeFetch,clock=()=>Date.now()){
       !Number.isSafeInteger(claims.exp)||claims.exp<=now||!Number.isSafeInteger(claims.iat)||claims.iat>now||
       (claims.nbf!==undefined&&(!Number.isSafeInteger(claims.nbf)||claims.nbf>now))||
       typeof claims.email!=="string"||claims.email.toLowerCase()!==env.POC_ACCESS_EMAIL.toLowerCase())return false;
-    const snapshot=env.POC_ACCESS_JWKS===undefined?null:pinnedKeys(env.POC_ACCESS_JWKS,issuer,clock());
-    const available=snapshot?snapshot.keys:await keys(issuer);
-    const candidates=available.filter(k=>k?.kid===header.kid&&k.kty==="RSA"&&(!k.alg||k.alg==="RS256")&&(!k.use||k.use==="sig"));
+    const weekly=env.POC_MODE==="weekly-v1";
+    const snapshotValue=weekly?env.POC_WEEK_ACCESS_JWKS:env.POC_ACCESS_JWKS;
+    const maxAge=weekly?WEEK_PIN_MS:PIN_MS;
+    let snapshot=snapshotValue===undefined?null:pinnedKeys(snapshotValue,issuer,clock(),maxAge);
+    const matching=available=>available.filter(k=>k?.kid===header.kid&&k.kty==="RSA"&&(!k.alg||k.alg==="RS256")&&(!k.use||k.use==="sig"));
+    let candidates=matching(snapshot?snapshot.keys:await keys(issuer));
+    // Rotation: when the weekly trusted snapshot lacks the kid, try the fixed HTTPS
+    // issuer endpoint. Never accept a key from the token or request.
+    if(weekly&&snapshot&&candidates.length===0){
+      candidates=matching(await keys(issuer));
+      snapshot=null;
+    }
     if(candidates.length!==1)return false;
     let key;
     try{
@@ -105,7 +115,7 @@ export function createAccessVerifier(fetcher=runtimeFetch,clock=()=>Date.now()){
     try{valid=await crypto.subtle.verify("RSASSA-PKCS1-v1_5",key,signature,utf8.encode(parts[0]+"."+parts[1]))}
     catch{throw new AccessVerificationError("access_signature_error")}
     return valid&&claims.exp>Math.floor(clock()/1000)&&
-      (!snapshot||(clock()>=snapshot.fetched_at&&clock()-snapshot.fetched_at<PIN_MS));
+      (!snapshot||(clock()>=snapshot.fetched_at&&clock()-snapshot.fetched_at<maxAge));
   };
 }
 export const verifyAccess=createAccessVerifier();

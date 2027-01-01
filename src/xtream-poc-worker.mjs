@@ -1,11 +1,10 @@
 // POC Xtream real: metadatos solamente, sin proxy multimedia ni almacenamiento de credenciales.
 // El endpoint HTTP Xtream está fijado en un secreto de Worker, nunca lo indica el cliente.
 import {AccessVerificationError,accessConfigured,verifyAccess} from "./xtream-poc-access.mjs";
-import {activeWindow} from "./xtream-poc-quota.mjs";
+import {activeWindow,quotaId,WEEK_MODE} from "./xtream-poc-quota.mjs";
 export {PocQuota} from "./xtream-poc-quota.mjs";
 const LIMIT=16*1024*1024;
 const REQUEST_LIMIT=4096;
-const QUOTA_ID="single-experiment-v1";
 const ALLOWED_FIELDS=new Set(["op","kind","categoryId","id","username","password","accessKey"]);
 const ID=/^\d{1,15}$/;
 const OPS={
@@ -48,16 +47,20 @@ async function authorize(request,env,verify){
   }
   return null;
 }
-async function reserve(env){
+async function reserve(env,window){
   try{
     const ns=env.POC_QUOTA;
-    const response=await ns.get(ns.idFromName(QUOTA_ID)).fetch("https://quota.internal/reserve",{method:"POST"});
+    const response=await ns.get(ns.idFromName(quotaId(window))).fetch("https://quota.internal/reserve",{method:"POST"});
     if(response.status===204)return null;
     if(response.status===429)return error(429,"quota_exhausted_or_rate_limited");
   }catch{}
   return error(503,"quota_unavailable");
 }
-function scrub(op,kind,value){
+function extension(value,fallback){
+  const ext=typeof value==="string"?value.toLowerCase().replace(/^\./,""):"";
+  return ["ts","m3u8","mp4","mkv","avi"].includes(ext)?ext:fallback;
+}
+function scrub(op,kind,value,categoryId){
   if(op==="login"){
     const info=value?.user_info;
     if(!info||typeof info!=="object"||Array.isArray(info)||![0,1,"0","1"].includes(info.auth))throw Error("schema");
@@ -76,8 +79,10 @@ function scrub(op,kind,value){
       categoryId:ident(v?.category_id),
       title:text(v?.name||v?.title)||"Sin título",
       kind,
-      ...(kind==="tv"?{added:text(v?.added),epgChannelId:text(v?.epg_channel_id)}:{})
-    })).filter(v=>v.id);
+      ...(kind==="tv"?{added:text(v?.added),epgChannelId:text(v?.epg_channel_id),
+        ...(Number.isSafeInteger(v?.num)&&v.num>=0?{num:v.num}:{})}:{}),
+      ...(kind==="vod"?{containerExtension:extension(v?.container_extension,"mp4")}:{})
+    })).filter(v=>v.id&&v.categoryId===categoryId);
   }
   if(op==="details"){
     if(!value||typeof value!=="object"||Array.isArray(value))throw Error("schema");
@@ -86,7 +91,7 @@ function scrub(op,kind,value){
     if(kind==="series"){
       const episodes=value.episodes&&typeof value.episodes==="object"?value.episodes:{};
       details.seasons=Object.entries(episodes).slice(0,100).filter(([key,rows])=>/^\d{1,3}$/.test(key)&&Array.isArray(rows)).map(([key,rows])=>({
-        number:Number(key),episodes:rows.slice(0,2000).map(e=>({id:ident(e?.id),number:Number(e?.episode_num)||0,title:text(e?.title)||"Episodio"})).filter(e=>e.id)
+        number:Number(key),episodes:rows.slice(0,2000).map(e=>({id:ident(e?.id),number:Number(e?.episode_num)||0,title:text(e?.title)||"Episodio",containerExtension:extension(e?.container_extension,"mp4")})).filter(e=>e.id)
       }));
     }
     return details;
@@ -158,7 +163,7 @@ export function createApi(fetcher=(input,init)=>globalThis.fetch(input,init),ver
     if(op==="details")params.set(kind==="series"?"series_id":"vod_id",body.id);
     if(op==="epg")params.set("stream_id",body.id);
     const target=base+"/player_api.php?"+params.toString();
-    const blocked=await reserve(env);
+    const blocked=await reserve(env,window);
     if(blocked)return blocked;
     // Do not dispatch after the window, even if a reservation was slow.
     const remaining=window.end-Date.now();
@@ -170,8 +175,11 @@ export function createApi(fetcher=(input,init)=>globalThis.fetch(input,init),ver
       if(response.status>=300&&response.status<400){try{await response.body?.cancel()}catch{};return error(502,"provider_redirect")}
       if(!response.ok){try{await response.body?.cancel()}catch{};return op==="login"&&response.status===401?error(401,"provider_auth_failed"):error(502,"provider_http_error")}
       const data=await readLimited(response);
-      const clean=scrub(op,kind,data);
+      const clean=scrub(op,kind,data,body.categoryId);
       if(op==="login"&&!clean.authenticated)return error(401,"provider_auth_failed");
+      // Private HTTPS login response: only the operator-fixed origin, never an upstream URL
+      // or credentials. Android builds the selected stream URI in memory for local VLC.
+      if(op==="login"&&window.mode===WEEK_MODE){clean.playbackOrigin=base;clean.expiresAt=window.end;}
       const payload=JSON.stringify({data:clean,source:"real"});
       if(payload.length>LIMIT)return error(502,"result_too_large");
       return new Response(payload,{status:200,headers});

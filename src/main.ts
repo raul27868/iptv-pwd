@@ -6,12 +6,12 @@ import { createHlsPlayer } from './hls-player'
 import { diagnoseXtream, type DiagnosticResult } from './xtream'
 import './style.css'
 
-const APP_VERSION = 'v0.6.1-poc.6'
+const APP_VERSION = 'v0.7.0'
 
 type Tab = 'catalog' | 'real' | 'xtream' | 'video' | 'cast'
 const tabs: { id: Tab; text: string }[] = [
-  { id: 'catalog', text: 'Explorar' },
-  { id: 'real', text: 'Xtream REAL · POC' },
+  { id: 'real', text: 'IPTV' },
+  { id: 'catalog', text: 'Demo' },
   { id: 'xtream', text: '1 · Xtream' },
   { id: 'video', text: '2 · Vídeo' },
   { id: 'cast', text: '3 · Chromecast' },
@@ -93,12 +93,12 @@ function render(tab: Tab) {
     <main class="shell">
       <header class="top">
         <div class="brand-mark" aria-hidden="true">▶</div>
-        <div class="brand-text"><p class="eyebrow">IPTV Android · POC desde v0.6.1</p><h1>IPTV Web <span>Laboratorio</span></h1></div>
+        <div class="brand-text"><p class="eyebrow">IPTV Android</p><h1>IPTV Web</h1></div>
         <span class="version">${APP_VERSION}</span>
       </header>
       <div class="intro">
-        <h2>¿Es viable IPTV desde una PWA?</h2>
-        <p>POC sobre v0.6.1: la pestaña Xtream REAL consulta el catálogo por Worker HTTPS. Explorar conserva datos sintéticos; vídeo y Cast son pruebas separadas.</p>
+        <h2>TV, películas y series</h2>
+        <p>Catálogo real en IPTV. Demo, Vídeo y Chromecast son pruebas separadas.</p>
       </div>
       <nav class="tabs" aria-label="Áreas de diagnóstico" role="tablist">
         ${tabs.map(item => `<button type="button" class="tab ${item.id === tab ? 'active' : ''}" id="tab-${item.id}" role="tab" aria-selected="${item.id === tab}" aria-controls="test-panel" data-tab="${item.id}">${item.text}</button>`).join('')}
@@ -111,7 +111,7 @@ function render(tab: Tab) {
         <dl>
           <div><dt>Protocolo</dt><dd>${protocol}</dd></div>
           <div><dt>Contexto seguro</dt><dd>${secure}</dd></div>
-          <div><dt>Red</dt><dd>${network}</dd></div>
+          <div><dt>Red</dt><dd id="network-state">${network}</dd></div>
         </dl>
       </section>
       <footer>Almacenamiento cifrado opcional en el Android; el Worker no guarda credenciales. Tramo Xtream HTTP sin cifrar.</footer>
@@ -255,6 +255,7 @@ function render(tab: Tab) {
     })
   })
 }
-render('catalog')
-window.addEventListener('online', () => render((app?.querySelector<HTMLButtonElement>('[aria-selected="true"]')?.dataset.tab ?? 'xtream') as Tab))
-window.addEventListener('offline', () => render((app?.querySelector<HTMLButtonElement>('[aria-selected="true"]')?.dataset.tab ?? 'xtream') as Tab))
+render('real')
+function updateNetwork(){const cell=app?.querySelector('#network-state');if(cell)cell.textContent=navigator.onLine?'Navegador indica conexión':'Navegador indica sin conexión'}
+window.addEventListener('online',updateNetwork)
+window.addEventListener('offline',updateNetwork)

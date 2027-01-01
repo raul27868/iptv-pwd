@@ -16,3 +16,14 @@
 
 /* D2: agenda vertical adaptada a Android */
 .agenda-header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:22px 0 8px;flex-wrap:wrap}.agenda-header h3{margin:0}.agenda-settings,.agenda-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.agenda-settings label,.agenda-filters label{font-size:12px;color:#b9d1e4;display:grid;gap:6px}.agenda-settings select,.agenda-filters select{background:#0d2034;color:#fff;border:1px solid #58738c;border-radius:8px;padding:10px;min-width:0;width:100%;font-size:13px}.agenda-toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:#c5d6e5;margin:12px 0}.agenda-list{display:grid;gap:8px}.agenda-event{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#17324b;border:1px solid #365574;border-radius:10px;color:#eef6ff;padding:13px;cursor:pointer}.agenda-event.chosen{border-color:#82e8c1}.agenda-hour{color:#82e8c1;font-variant-numeric:tabular-nums;min-width:46px}.agenda-event-info{display:grid;gap:4px;min-width:0}.agenda-event-info small{color:#a8c0d0;font-size:12px}.agenda-event-info .catalog-probable{color:#ffd387}@media(max-width:550px){.agenda-settings,.agenda-filters{grid-template-columns:1fr 1fr}.agenda-settings label,.agenda-filters label{font-size:11px}}
+
+/* v0.7.0: catálogo real primero, acciones de reproducción táctiles. */
+[hidden]{display:none!important}
+.real-kinds{grid-template-columns:repeat(3,minmax(0,1fr))}
+.catalog-kind[aria-pressed="true"]{background:#82e8c1;color:#102a38;border-color:#82e8c1;font-weight:700}
+#real-account{border:1px solid #365574;border-radius:11px;padding:12px 14px;margin:17px 0}
+#real-account>summary,.real-season>summary{cursor:pointer;font-weight:650;color:#d7e8f6;padding:8px 0}
+#real-account .xtream-form{margin-top:8px}
+.vlc-play{display:block;width:100%;text-align:left;background:#82e8c1;color:#102a38;border:0;border-radius:9px;padding:12px 14px;min-height:44px;font-weight:650;cursor:pointer;margin:8px 0}
+.vlc-play:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.real-season{margin-top:12px;padding:8px;border:1px solid #517b91;border-radius:10px}
